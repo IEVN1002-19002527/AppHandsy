@@ -1,0 +1,77 @@
+<div class="registro-container">
+    <div class="logo-container">
+        <div class="logo">HandTalk</div>
+        <div class="subtitle">Crear Nueva Cuenta</div>
+    </div>
+    
+    <form (ngSubmit)="onSubmit()" #registroForm="ngForm">
+        <div class="error-message" *ngIf="errorMessage">
+            ⚠️ {{ errorMessage }}
+        </div>
+        
+        <div class="success-message" *ngIf="successMessage">
+            ✅ {{ successMessage }}
+        </div>
+        
+        <div class="form-group">
+            <label for="username">👤 Usuario</label>
+            <input 
+                type="text" 
+                id="username"
+                name="username"
+                [(ngModel)]="username"
+                placeholder="Ingresa tu nombre de usuario"
+                required
+                autocomplete="username">
+        </div>
+        
+        <div class="form-group">
+            <label for="email">📧 Email</label>
+            <input 
+                type="email" 
+                id="email"
+                name="email"
+                [(ngModel)]="email"
+                placeholder="Ingresa tu email"
+                required
+                autocomplete="email">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">🔒 Contraseña</label>
+            <input 
+                type="password" 
+                id="password"
+                name="password"
+                [(ngModel)]="password"
+                placeholder="Mínimo 6 caracteres"
+                required
+                autocomplete="new-password">
+        </div>
+        
+        <div class="form-group">
+            <label for="confirmPassword">🔒 Confirmar Contraseña</label>
+            <input 
+                type="password" 
+                id="confirmPassword"
+                name="confirmPassword"
+                [(ngModel)]="confirmPassword"
+                placeholder="Repite tu contraseña"
+                required
+                autocomplete="new-password">
+        </div>
+        
+        <button 
+            type="submit" 
+            class="registro-button"
+            [disabled]="isLoading">
+            <span *ngIf="isLoading" class="loading-spinner"></span>
+            {{ isLoading ? 'Registrando...' : '✨ Crear Cuenta' }}
+        </button>
+    </form>
+    
+    <div class="login-link">
+        <p>¿Ya tienes una cuenta? <a routerLink="/login">Inicia sesión aquí</a></p>
+    </div>
+</div>
+

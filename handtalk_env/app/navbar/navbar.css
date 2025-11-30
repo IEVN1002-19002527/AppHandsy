@@ -2,22 +2,23 @@
 nav {
   display: block !important;
   width: 100% !important;
-  background-color: #ffffff !important;
-  border-bottom: 1px solid #e5e7eb !important;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+  border-bottom: 2px solid #e5e7eb !important;
   padding: 1rem 0 !important;
   position: relative !important;
   z-index: 1000 !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
 }
 
 .navbar-container {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .navbar-brand {
@@ -25,12 +26,17 @@ nav {
   align-items: center;
   text-decoration: none;
   color: #1f2937;
-  font-weight: bold;
-  font-size: 1.25rem;
+  font-weight: 900;
+  font-size: 1.5rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  transition: transform 0.2s;
 }
 
 .navbar-brand:hover {
-  color: #3b82f6;
+  transform: scale(1.05);
 }
 
 .navbar-menu {
@@ -38,9 +44,10 @@ nav {
   margin: 0;
   padding: 0;
   display: flex;
-  gap: 1.5rem;
+  gap: 1rem;
   flex-direction: row;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .navbar-menu li {
@@ -50,25 +57,92 @@ nav {
 
 .navbar-menu a {
   display: block;
-  padding: 0.5rem 1rem;
+  padding: 0.6rem 1.2rem;
   color: #1f2937;
   text-decoration: none;
-  border-radius: 0.25rem;
-  transition: background-color 0.2s, color 0.2s;
-  font-weight: 500;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  font-size: 15px;
 }
 
 .navbar-menu a:hover {
-  background-color: #f3f4f6;
+  background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+  transform: translateY(-2px);
 }
 
 .navbar-menu a.active {
-  background-color: #3b82f6;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: #ffffff;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.user-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: 1rem;
+  padding-left: 1rem;
+  border-left: 2px solid #e5e7eb;
+}
+
+.username {
+  color: #495057;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border-radius: 8px;
+}
+
+.logout-btn {
+  padding: 0.6rem 1.2rem;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+}
+
+.logout-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+}
+
+.logout-btn:active {
+  transform: translateY(0);
 }
 
 /* Asegurar visibilidad */
 app-navbar {
   display: block !important;
   width: 100% !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .navbar-container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .navbar-menu {
+    flex-direction: column;
+    width: 100%;
+    gap: 0.5rem;
+  }
+  
+  .user-section {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+    border-top: 2px solid #e5e7eb;
+    padding-top: 1rem;
+    margin-top: 1rem;
+    justify-content: space-between;
+  }
 }

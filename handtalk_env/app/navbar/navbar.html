@@ -1,6 +1,6 @@
 <nav>
   <div class="navbar-container">
-    <a href="/" class="navbar-brand">HandTalk</a>
+    <a routerLink="/modulos/letra" class="navbar-brand">HandTalk</a>
     <ul class="navbar-menu">
       <li>
         <a routerLink="/modulos/letra" routerLinkActive="active">Letras</a>
@@ -19,6 +19,10 @@
       </li>
       <li>
         <a routerLink="/modulos/traductor" routerLinkActive="active">Traductor</a>
+      </li>
+      <li class="user-section" *ngIf="username">
+        <span class="username">👤 {{ username }}</span>
+        <button class="logout-btn" (click)="logout()">🚪 Salir</button>
       </li>
     </ul>
   </div>
