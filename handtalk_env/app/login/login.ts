@@ -39,16 +39,19 @@ export class LoginComponent implements OnInit {
 
     this.isLoading = true;
 
-    // Simular autenticación (en producción, esto sería una llamada al backend)
-    setTimeout(() => {
-      const success = this.authService.login(this.username, this.password);
-      
-      if (success) {
-        this.router.navigate(['/modulos/letra']);
-      } else {
-        this.errorMessage = 'Usuario o contraseña incorrectos';
+    this.authService.login(this.username, this.password).subscribe({
+      next: (success) => {
+        if (success) {
+          this.router.navigate(['/modulos/letra']);
+        } else {
+          this.errorMessage = 'Usuario o contraseña incorrectos';
+          this.isLoading = false;
+        }
+      },
+      error: () => {
+        this.errorMessage = 'Error de conexión. Verifica que el servidor esté ejecutándose.';
         this.isLoading = false;
       }
-    }, 500);
+    });
   }
 }

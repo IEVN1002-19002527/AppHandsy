@@ -61,20 +61,23 @@ export class RegistroComponent implements OnInit {
 
     this.isLoading = true;
 
-    // Simular registro (en producción, esto sería una llamada al backend)
-    setTimeout(() => {
-      const success = this.authService.register(this.username, this.email, this.password);
-      
-      if (success) {
-        this.successMessage = '¡Registro exitoso! Redirigiendo al login...';
-        setTimeout(() => {
-          this.router.navigate(['/login']);
-        }, 2000);
-      } else {
-        this.errorMessage = 'El usuario ya existe. Por favor, intenta con otro nombre de usuario';
+    this.authService.register(this.username, this.email, this.password).subscribe({
+      next: (success) => {
+        if (success) {
+          this.successMessage = '¡Registro exitoso! Redirigiendo al login...';
+          setTimeout(() => {
+            this.router.navigate(['/login']);
+          }, 2000);
+        } else {
+          this.errorMessage = 'El usuario ya existe. Por favor, intenta con otro nombre de usuario';
+          this.isLoading = false;
+        }
+      },
+      error: () => {
+        this.errorMessage = 'Error de conexión. Verifica que el servidor esté ejecutándose.';
         this.isLoading = false;
       }
-    }, 500);
+    });
   }
 }
 

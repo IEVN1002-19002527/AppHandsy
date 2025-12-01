@@ -84,20 +84,35 @@ export class PerfilComponent implements OnInit {
 
     if (this.currentUser) {
       // Obtener datos del usuario desde AuthService
-      const user = this.authService.getUserByUsername(this.currentUser);
-      
-      // Inicializar o cargar perfil
-      this.profile = this.profileService.getProfile(this.currentUser);
-      
-      if (!this.profile) {
-        // Crear perfil inicial
-        this.profile = this.profileService.initializeProfile(
-          this.currentUser,
-          user?.email || ''
-        );
-      }
+      this.authService.getUserByUsername(this.currentUser).subscribe({
+        next: (user) => {
+          // Inicializar o cargar perfil
+          this.profile = this.profileService.getProfile(this.currentUser!);
+          
+          if (!this.profile) {
+            // Crear perfil inicial
+            this.profile = this.profileService.initializeProfile(
+              this.currentUser!,
+              user?.email || ''
+            );
+          }
 
-      this.loadProfileData();
+          this.loadProfileData();
+        },
+        error: () => {
+          // Si falla, usar solo el username
+          this.profile = this.profileService.getProfile(this.currentUser!);
+          
+          if (!this.profile) {
+            this.profile = this.profileService.initializeProfile(
+              this.currentUser!,
+              ''
+            );
+          }
+
+          this.loadProfileData();
+        }
+      });
     }
   }
 

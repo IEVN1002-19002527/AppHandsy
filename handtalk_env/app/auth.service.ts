@@ -1,136 +1,84 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { Observable, of } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private readonly STORAGE_KEY = 'handtalk_auth';
-  private readonly USERS_KEY = 'handtalk_users';
+  // En desarrollo, usar proxy de Angular para evitar CORS
+  // Si el proxy no funciona, usar URL absoluta temporalmente
+  // En producción, usar la URL completa del servidor
+  // private readonly API_URL = '/backend/api'; // Proxy (comentado temporalmente)
+  private readonly API_URL = 'http://localhost/backend/api'; // URL absoluta (temporal)
   private readonly DEFAULT_USERNAME = 'admin';
   private readonly DEFAULT_PASSWORD = 'admin123';
 
-  constructor(private router: Router) {
-    // Inicializar usuarios por defecto si no existen
-    this.initializeDefaultUsers();
-  }
+  constructor(
+    private router: Router,
+    @Inject(HttpClient) private http: HttpClient
+  ) {}
 
-  private initializeDefaultUsers(): void {
-    const users = this.getUsers();
-    // Agregar usuario admin por defecto si no existe
-    if (!users.find((u: any) => u.username === this.DEFAULT_USERNAME)) {
-      users.push({
-        username: this.DEFAULT_USERNAME,
-        email: 'admin@handtalk.com',
-        password: this.DEFAULT_PASSWORD,
-        role: 'admin'
-      });
-      localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
-    }
-  }
-
-  private getUsers(): any[] {
-    const usersData = localStorage.getItem(this.USERS_KEY);
-    if (usersData) {
-      try {
-        return JSON.parse(usersData);
-      } catch {
-        return [];
-      }
-    }
-    return [];
-  }
-
-  register(username: string, email: string, password: string): boolean {
-    const users = this.getUsers();
-    
-    // Verificar si el usuario ya existe
-    if (users.find((u: any) => u.username === username)) {
-      return false;
-    }
-
-    // Agregar nuevo usuario (por defecto es usuario normal)
-    users.push({
+  register(username: string, email: string, password: string): Observable<boolean> {
+    return this.http.post<any>(`${this.API_URL}/auth.php`, {
+      action: 'register',
       username: username,
       email: email,
-      password: password,
-      role: 'user'
-    });
-    
-    localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
-    return true;
+      password: password
+    }).pipe(
+      map(response => response.success),
+      catchError(() => of(false))
+    );
   }
 
-  createUser(username: string, email: string, password: string, role: string = 'user'): boolean {
-    const users = this.getUsers();
-    
-    // Verificar si el usuario ya existe
-    if (users.find((u: any) => u.username === username)) {
-      return false;
-    }
-
-    // Agregar nuevo usuario con rol especificado
-    users.push({
+  createUser(username: string, email: string, password: string, role: string = 'user'): Observable<boolean> {
+    return this.http.post<any>(`${this.API_URL}/auth.php`, {
+      action: 'createUser',
       username: username,
       email: email,
       password: password,
       role: role
-    });
-    
-    localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
-    return true;
+    }).pipe(
+      map(response => response.success),
+      catchError(() => of(false))
+    );
   }
 
-  updateUser(oldUsername: string, username: string, email: string, password: string | null, role: string): boolean {
-    if (oldUsername === this.DEFAULT_USERNAME && username !== this.DEFAULT_USERNAME) {
-      return false; // No se puede cambiar el nombre del admin principal
-    }
+  updateUser(oldUsername: string, username: string, email: string, password: string | null, role: string): Observable<boolean> {
+    // Esta funcionalidad se puede implementar en el backend si es necesaria
+    return of(false); // Por ahora retornar false, se puede implementar después
+  }
 
-    const users = this.getUsers();
-    const userIndex = users.findIndex((u: any) => u.username === oldUsername);
-    
-    if (userIndex === -1) {
-      return false;
-    }
+  getUserByUsername(username: string): Observable<any | null> {
+    return this.http.get<any>(`${this.API_URL}/auth.php?action=getUser&username=${username}`).pipe(
+      map(response => response.success ? response.user : null),
+      catchError(() => of(null))
+    );
+  }
 
-    // Si se cambia el username, verificar que no exista otro con ese nombre
-    if (oldUsername !== username) {
-      if (users.find((u: any) => u.username === username && u.username !== oldUsername)) {
+  login(username: string, password: string): Observable<boolean> {
+    return this.http.post<any>(`${this.API_URL}/auth.php`, {
+      action: 'login',
+      username: username,
+      password: password
+    }).pipe(
+      map(response => {
+        if (response.success && response.user) {
+          const authData = {
+            username: response.user.username,
+            role: response.user.role || 'user',
+            timestamp: Date.now()
+          };
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(authData));
+          return true;
+        }
         return false;
-      }
-    }
-
-    // Actualizar usuario
-    users[userIndex] = {
-      username: username,
-      email: email,
-      password: password || users[userIndex].password, // Mantener contraseña si no se proporciona
-      role: role
-    };
-    
-    localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
-    return true;
-  }
-
-  getUserByUsername(username: string): any | null {
-    const users = this.getUsers();
-    return users.find((u: any) => u.username === username) || null;
-  }
-
-  login(username: string, password: string): boolean {
-    const users = this.getUsers();
-    const user = users.find((u: any) => u.username === username && u.password === password);
-    
-    if (user) {
-      const authData = {
-        username: username,
-        role: user.role || 'user',
-        timestamp: Date.now()
-      };
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(authData));
-      return true;
-    }
-    return false;
+      }),
+      catchError(() => of(false))
+    );
   }
 
   logout(): void {
@@ -185,18 +133,76 @@ export class AuthService {
     return null;
   }
 
-  getAllUsers(): any[] {
-    return this.getUsers();
+  getAllUsers(): Observable<any[]> {
+    return this.http.get(`${this.API_URL}/auth.php?action=getAllUsers`, {
+      responseType: 'text' // Primero recibir como texto para verificar que sea JSON
+    }).pipe(
+      map(responseText => {
+        // Verificar si la respuesta es HTML (error común cuando el proxy no funciona)
+        if (typeof responseText === 'string' && responseText.trim().startsWith('<!')) {
+          console.error('El servidor devolvió HTML en lugar de JSON. Verifica que el proxy esté funcionando y que el archivo PHP exista.');
+          console.error('Respuesta recibida:', responseText.substring(0, 200));
+          return [];
+        }
+        
+        // Intentar parsear como JSON
+        let response: any;
+        try {
+          response = JSON.parse(responseText);
+        } catch (e) {
+          console.error('Error al parsear respuesta JSON:', e);
+          console.error('Respuesta recibida:', responseText.substring(0, 200));
+          return [];
+        }
+        
+        if (response && response.success && response.users) {
+          return response.users;
+        }
+        
+        // Si no tiene la estructura esperada, verificar si es un array directo
+        if (Array.isArray(response)) {
+          return response;
+        }
+        
+        console.warn('Respuesta inesperada del servidor:', response);
+        return [];
+      }),
+      catchError((error) => {
+        console.error('Error al obtener usuarios:', error);
+        
+        // Si el error tiene un body, intentar extraer información
+        if (error.error) {
+          console.error('Detalles del error:', error.error);
+          
+          // Si el error es un string HTML, mostrar mensaje específico
+          if (typeof error.error === 'string' && error.error.trim().startsWith('<!')) {
+            console.error('El servidor devolvió HTML. Posibles causas:');
+            console.error('1. El proxy no está funcionando correctamente');
+            console.error('2. El archivo PHP no existe en la ruta esperada');
+            console.error('3. Hay un error de PHP que está generando HTML');
+            console.error('Respuesta HTML recibida:', error.error.substring(0, 500));
+          } else if (typeof error.error === 'string') {
+            try {
+              const parsed = JSON.parse(error.error);
+              console.error('Error parseado:', parsed);
+            } catch (e) {
+              console.error('No se pudo parsear el error como JSON:', error.error.substring(0, 200));
+            }
+          }
+        }
+        
+        // Retornar array vacío pero también mostrar error en consola
+        return of([]);
+      })
+    );
   }
 
-  deleteUser(username: string): boolean {
+  deleteUser(username: string): Observable<boolean> {
     if (username === this.DEFAULT_USERNAME) {
-      return false; // No se puede eliminar al admin por defecto
+      return of(false); // No se puede eliminar al admin por defecto
     }
     
-    const users = this.getUsers();
-    const filteredUsers = users.filter((u: any) => u.username !== username);
-    localStorage.setItem(this.USERS_KEY, JSON.stringify(filteredUsers));
-    return true;
+    // Esta funcionalidad se puede implementar en el backend si es necesaria
+    return of(false); // Por ahora retornar false, se puede implementar después
   }
 }

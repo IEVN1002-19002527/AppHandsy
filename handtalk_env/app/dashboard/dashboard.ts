@@ -52,16 +52,36 @@ export class DashboardComponent implements OnInit {
   }
 
   loadUsers(): void {
-    const allUsers = this.authService.getAllUsers();
-    this.users = allUsers.map((u: any) => ({
-      username: u.username,
-      email: u.email || 'N/A',
-      role: u.role || 'user'
-    }));
+    this.errorMessage = '';
+    this.authService.getAllUsers().subscribe({
+      next: (allUsers) => {
+        if (allUsers && allUsers.length > 0) {
+          this.users = allUsers.map((u: any) => ({
+            username: u.username,
+            email: u.email || 'N/A',
+            role: u.role || 'user'
+          }));
 
-    this.totalUsers = this.users.length;
-    this.totalAdmins = this.users.filter(u => u.role === 'admin').length;
-    this.totalRegularUsers = this.users.filter(u => u.role === 'user').length;
+          this.totalUsers = this.users.length;
+          this.totalAdmins = this.users.filter(u => u.role === 'admin').length;
+          this.totalRegularUsers = this.users.filter(u => u.role === 'user').length;
+        } else {
+          this.users = [];
+          this.totalUsers = 0;
+          this.totalAdmins = 0;
+          this.totalRegularUsers = 0;
+          this.errorMessage = 'No se encontraron usuarios. Verifica la conexión a la base de datos.';
+        }
+      },
+      error: (error) => {
+        console.error('Error al cargar usuarios:', error);
+        this.errorMessage = 'Error al cargar usuarios. Verifica que el servidor PHP esté ejecutándose y que la base de datos esté configurada correctamente.';
+        this.users = [];
+        this.totalUsers = 0;
+        this.totalAdmins = 0;
+        this.totalRegularUsers = 0;
+      }
+    });
   }
 
   openAddUserForm(): void {
@@ -77,18 +97,24 @@ export class DashboardComponent implements OnInit {
   }
 
   openEditUserForm(username: string): void {
-    const user = this.authService.getUserByUsername(username);
-    if (user) {
-      this.isEditing = true;
-      this.editingUsername = username;
-      this.formUsername = user.username;
-      this.formEmail = user.email || '';
-      this.formPassword = '';
-      this.formRole = user.role || 'user';
-      this.showUserForm = true;
-      this.errorMessage = '';
-      this.successMessage = '';
-    }
+    this.authService.getUserByUsername(username).subscribe({
+      next: (user) => {
+        if (user) {
+          this.isEditing = true;
+          this.editingUsername = username;
+          this.formUsername = user.username;
+          this.formEmail = user.email || '';
+          this.formPassword = '';
+          this.formRole = user.role || 'user';
+          this.showUserForm = true;
+          this.errorMessage = '';
+          this.successMessage = '';
+        }
+      },
+      error: () => {
+        this.errorMessage = 'Error al cargar información del usuario';
+      }
+    });
   }
 
   closeUserForm(): void {
@@ -146,22 +172,27 @@ export class DashboardComponent implements OnInit {
       }
     } else {
       // Crear nuevo usuario
-      const success = this.authService.createUser(
+      this.authService.createUser(
         this.formUsername,
         this.formEmail,
         this.formPassword,
         this.formRole
-      );
-
-      if (success) {
-        this.successMessage = `Usuario "${this.formUsername}" creado exitosamente`;
-        this.loadUsers();
-        setTimeout(() => {
-          this.closeUserForm();
-        }, 1500);
-      } else {
-        this.errorMessage = 'El nombre de usuario ya existe. Por favor, elige otro.';
-      }
+      ).subscribe({
+        next: (success) => {
+          if (success) {
+            this.successMessage = `Usuario "${this.formUsername}" creado exitosamente`;
+            this.loadUsers();
+            setTimeout(() => {
+              this.closeUserForm();
+            }, 1500);
+          } else {
+            this.errorMessage = 'El nombre de usuario ya existe o hubo un error. Por favor, verifica e intenta de nuevo.';
+          }
+        },
+        error: () => {
+          this.errorMessage = 'Error de conexión. Verifica que el servidor esté ejecutándose.';
+        }
+      });
     }
   }
 

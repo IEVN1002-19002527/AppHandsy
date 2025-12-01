@@ -66,21 +66,53 @@ export class ProgresoComponent implements OnInit, OnDestroy {
     this.currentUser = this.authService.getUsername();
 
     if (this.currentUser) {
-      const user = this.authService.getUserByUsername(this.currentUser);
-      // Recargar el perfil desde el servicio para obtener los datos actualizados
-      this.profile = this.profileService.getProfile(this.currentUser);
-      
-      if (!this.profile) {
-        this.profile = this.profileService.initializeProfile(
-          this.currentUser,
-          user?.email || ''
-        );
-      } else {
-        // Verificar y otorgar logros retroactivamente
-        this.profileService.checkAllModuleAchievements(this.currentUser);
-        // Recargar el perfil después de verificar logros
-        this.profile = this.profileService.getProfile(this.currentUser);
-      }
+      this.authService.getUserByUsername(this.currentUser).subscribe({
+        next: (user) => {
+          // Recargar el perfil desde el servicio para obtener los datos actualizados
+          this.profileService.getProfileAsync(this.currentUser!).subscribe({
+            next: (profile) => {
+              if (profile) {
+                this.profile = profile;
+                // Verificar y otorgar logros retroactivamente
+                this.profileService.checkAllModuleAchievements(this.currentUser!);
+                // Recargar el perfil después de verificar logros
+                this.profileService.getProfileAsync(this.currentUser!).subscribe({
+                  next: (updatedProfile) => {
+                    if (updatedProfile) {
+                      this.profile = updatedProfile;
+                    }
+                  }
+                });
+              } else {
+                this.profile = this.profileService.initializeProfile(
+                  this.currentUser!,
+                  user?.email || ''
+                );
+              }
+            },
+            error: () => {
+              // Fallback a localStorage
+              this.profile = this.profileService.getProfile(this.currentUser!);
+              if (!this.profile) {
+                this.profile = this.profileService.initializeProfile(
+                  this.currentUser!,
+                  user?.email || ''
+                );
+              }
+            }
+          });
+        },
+        error: () => {
+          // Fallback completo
+          this.profile = this.profileService.getProfile(this.currentUser!);
+          if (!this.profile) {
+            this.profile = this.profileService.initializeProfile(
+              this.currentUser!,
+              ''
+            );
+          }
+        }
+      });
     }
   }
 
