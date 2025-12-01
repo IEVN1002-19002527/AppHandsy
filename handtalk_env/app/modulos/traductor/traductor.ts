@@ -1,7 +1,9 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../auth.service';
+import { ProfileService } from '../../profile.service';
 
 @Component({
   selector: 'app-traductor',
@@ -22,10 +24,15 @@ export class TraductorComponent implements OnInit, AfterViewInit, OnDestroy {
   private lastDetection: string = '';
   private detectionCount: number = 0;
   private readonly DETECTION_THRESHOLD = 3;
+  private lastProgressUpdate: number = 0;
   
   @ViewChild('translationTextarea', { static: false }) translationTextarea!: ElementRef<HTMLTextAreaElement>;
   
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Inject(AuthService) private authService: AuthService,
+    @Inject(ProfileService) private profileService: ProfileService
+  ) {}
   
   ngOnInit() {
     console.log('TraductorComponent inicializado');
@@ -72,6 +79,16 @@ export class TraductorComponent implements OnInit, AfterViewInit, OnDestroy {
               if (valueToAdd !== lastChar && valueToAdd !== '-') {
                 this.translationText += valueToAdd;
                 this.detectionCount = 0;
+                
+                // Actualizar progreso del usuario cada 5 caracteres agregados (estimamos 1 minuto por cada 5 caracteres)
+                const currentLength = this.translationText.length;
+                if (currentLength - this.lastProgressUpdate >= 5) {
+                  const username = this.authService.getUsername();
+                  if (username) {
+                    this.profileService.updateModuleProgress(username, 'traductor', 1);
+                    this.lastProgressUpdate = currentLength;
+                  }
+                }
               }
             }
           } else {

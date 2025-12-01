@@ -20,8 +20,13 @@
       <li>
         <a routerLink="/modulos/traductor" routerLinkActive="active">Traductor</a>
       </li>
+      <li *ngIf="isAdmin">
+        <a routerLink="/dashboard" routerLinkActive="active" class="admin-link">👑 Dashboard</a>
+      </li>
       <li class="user-section" *ngIf="username">
-        <span class="username">👤 {{ username }}</span>
+        <a routerLink="/perfil" routerLinkActive="active" class="profile-btn" title="Mi Perfil">
+          👤 {{ username }}
+        </a>
         <button class="logout-btn" (click)="logout()">🚪 Salir</button>
       </li>
     </ul>

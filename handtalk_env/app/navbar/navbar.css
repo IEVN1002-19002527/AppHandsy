@@ -77,6 +77,91 @@ nav {
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }
 
+.admin-link {
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%) !important;
+  color: #856404 !important;
+  font-weight: 700 !important;
+}
+
+.admin-link:hover {
+  background: linear-gradient(135deg, #ffed4e 0%, #ffd700 100%) !important;
+  transform: translateY(-2px);
+}
+
+.admin-link.active {
+  background: linear-gradient(135deg, #ffd700 0%, #ffa500 100%) !important;
+  color: #856404 !important;
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4) !important;
+}
+
+.config-link {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.config-link:hover {
+  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%) !important;
+  transform: translateY(-2px);
+}
+
+.config-link.active {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(79, 172, 254, 0.4) !important;
+}
+
+.help-link {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.help-link:hover {
+  background: linear-gradient(135deg, #ee5a6f 0%, #ff6b6b 100%) !important;
+  transform: translateY(-2px);
+}
+
+.help-link.active {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4) !important;
+}
+
+.security-link {
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.security-link:hover {
+  background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%) !important;
+  transform: translateY(-2px);
+}
+
+.security-link.active {
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(44, 62, 80, 0.4) !important;
+}
+
+.multimedia-link {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.multimedia-link:hover {
+  background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%) !important;
+  transform: translateY(-2px);
+}
+
+.multimedia-link.active {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4) !important;
+}
+
 .user-section {
   display: flex;
   align-items: center;
@@ -93,6 +178,41 @@ nav {
   padding: 0.5rem 1rem;
   background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
   border-radius: 8px;
+}
+
+.profile-btn {
+  color: #495057;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 0.6rem 1.2rem;
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border: 2px solid #90caf9;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  display: inline-block;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.2);
+}
+
+.profile-btn:hover {
+  background: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+  border-color: #64b5f6;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+  color: #1976d2;
+}
+
+.profile-btn:active {
+  transform: translateY(0);
+}
+
+.profile-btn.active {
+  background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+  color: white;
+  border-color: #1976d2;
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
 }
 
 .logout-btn {

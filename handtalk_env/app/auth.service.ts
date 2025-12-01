@@ -22,7 +22,8 @@ export class AuthService {
       users.push({
         username: this.DEFAULT_USERNAME,
         email: 'admin@handtalk.com',
-        password: this.DEFAULT_PASSWORD
+        password: this.DEFAULT_PASSWORD,
+        role: 'admin'
       });
       localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
     }
@@ -48,15 +49,72 @@ export class AuthService {
       return false;
     }
 
-    // Agregar nuevo usuario
+    // Agregar nuevo usuario (por defecto es usuario normal)
     users.push({
       username: username,
       email: email,
-      password: password
+      password: password,
+      role: 'user'
     });
     
     localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
     return true;
+  }
+
+  createUser(username: string, email: string, password: string, role: string = 'user'): boolean {
+    const users = this.getUsers();
+    
+    // Verificar si el usuario ya existe
+    if (users.find((u: any) => u.username === username)) {
+      return false;
+    }
+
+    // Agregar nuevo usuario con rol especificado
+    users.push({
+      username: username,
+      email: email,
+      password: password,
+      role: role
+    });
+    
+    localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
+    return true;
+  }
+
+  updateUser(oldUsername: string, username: string, email: string, password: string | null, role: string): boolean {
+    if (oldUsername === this.DEFAULT_USERNAME && username !== this.DEFAULT_USERNAME) {
+      return false; // No se puede cambiar el nombre del admin principal
+    }
+
+    const users = this.getUsers();
+    const userIndex = users.findIndex((u: any) => u.username === oldUsername);
+    
+    if (userIndex === -1) {
+      return false;
+    }
+
+    // Si se cambia el username, verificar que no exista otro con ese nombre
+    if (oldUsername !== username) {
+      if (users.find((u: any) => u.username === username && u.username !== oldUsername)) {
+        return false;
+      }
+    }
+
+    // Actualizar usuario
+    users[userIndex] = {
+      username: username,
+      email: email,
+      password: password || users[userIndex].password, // Mantener contraseña si no se proporciona
+      role: role
+    };
+    
+    localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
+    return true;
+  }
+
+  getUserByUsername(username: string): any | null {
+    const users = this.getUsers();
+    return users.find((u: any) => u.username === username) || null;
   }
 
   login(username: string, password: string): boolean {
@@ -66,6 +124,7 @@ export class AuthService {
     if (user) {
       const authData = {
         username: username,
+        role: user.role || 'user',
         timestamp: Date.now()
       };
       localStorage.setItem(this.STORAGE_KEY, JSON.stringify(authData));
@@ -99,6 +158,20 @@ export class AuthService {
     }
   }
 
+  isAdmin(): boolean {
+    const authData = localStorage.getItem(this.STORAGE_KEY);
+    if (!authData) {
+      return false;
+    }
+    
+    try {
+      const data = JSON.parse(authData);
+      return data.role === 'admin' || data.username === this.DEFAULT_USERNAME;
+    } catch {
+      return false;
+    }
+  }
+
   getUsername(): string | null {
     const authData = localStorage.getItem(this.STORAGE_KEY);
     if (authData) {
@@ -110,5 +183,20 @@ export class AuthService {
       }
     }
     return null;
+  }
+
+  getAllUsers(): any[] {
+    return this.getUsers();
+  }
+
+  deleteUser(username: string): boolean {
+    if (username === this.DEFAULT_USERNAME) {
+      return false; // No se puede eliminar al admin por defecto
+    }
+    
+    const users = this.getUsers();
+    const filteredUsers = users.filter((u: any) => u.username !== username);
+    localStorage.setItem(this.USERS_KEY, JSON.stringify(filteredUsers));
+    return true;
   }
 }

@@ -238,6 +238,16 @@
         box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4);
     }
     
+    button.skip-btn {
+        background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+        color: white;
+    }
+    
+    button.skip-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+    }
+    
     .success-message {
         text-align: center;
         padding: 25px;
@@ -309,6 +319,9 @@
         <div class="button-container">
             <button (click)="nextWord()" [disabled]="!wordDetected || isCompleted">
                 ➡️ Siguiente Palabra
+            </button>
+            <button class="skip-btn" (click)="skipWord()" [disabled]="isCompleted">
+                ⏭️ Saltar Palabra
             </button>
             <button class="reset-btn" (click)="resetPractice()">
                 🔄 Reiniciar Práctica

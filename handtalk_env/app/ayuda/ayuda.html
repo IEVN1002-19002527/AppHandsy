@@ -1,0 +1,165 @@
+<div class="ayuda-container">
+    <div class="ayuda-header">
+        <h1>🆘 Centro de Ayuda y Soporte</h1>
+        <p class="subtitle">Estamos aquí para ayudarte. Envíanos tu consulta y te responderemos lo antes posible.</p>
+    </div>
+
+    <div class="messages">
+        <div class="error-message" *ngIf="errorMessage">
+            ⚠️ {{ errorMessage }}
+        </div>
+        <div class="success-message" *ngIf="successMessage">
+            ✅ {{ successMessage }}
+        </div>
+    </div>
+
+    <div class="help-content">
+        <div class="info-section">
+            <div class="info-card">
+                <div class="info-icon">📧</div>
+                <h3>Contacto Directo</h3>
+                <p>Envíanos un mensaje y nuestro equipo te responderá en menos de 24 horas.</p>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon">⚡</div>
+                <h3>Respuesta Rápida</h3>
+                <p>Priorizamos tu solicitud según el nivel de urgencia que indiques.</p>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon">🔒</div>
+                <h3>Privacidad</h3>
+                <p>Tus datos están protegidos y solo se usarán para responder tu solicitud.</p>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>📝 Formulario de Contacto</h2>
+            
+            <form (ngSubmit)="onSubmit()" class="contact-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombre">👤 Nombre Completo *</label>
+                        <input 
+                            type="text" 
+                            id="nombre"
+                            name="nombre"
+                            [(ngModel)]="formData.nombre"
+                            placeholder="Ingresa tu nombre completo"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">📧 Email *</label>
+                        <input 
+                            type="email" 
+                            id="email"
+                            name="email"
+                            [(ngModel)]="formData.email"
+                            placeholder="tu@email.com"
+                            required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tipoSolicitud">📋 Tipo de Solicitud *</label>
+                        <select 
+                            id="tipoSolicitud"
+                            name="tipoSolicitud"
+                            [(ngModel)]="formData.tipoSolicitud"
+                            required>
+                            <option *ngFor="let tipo of tiposSolicitud" [value]="tipo.value">
+                                {{ tipo.icon }} {{ tipo.label }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="urgencia">⚡ Nivel de Urgencia *</label>
+                        <select 
+                            id="urgencia"
+                            name="urgencia"
+                            [(ngModel)]="formData.urgencia"
+                            required>
+                            <option *ngFor="let urgencia of nivelesUrgencia" [value]="urgencia.value">
+                                {{ urgencia.label }}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="asunto">📌 Asunto</label>
+                    <input 
+                        type="text" 
+                        id="asunto"
+                        name="asunto"
+                        [(ngModel)]="formData.asunto"
+                        placeholder="Breve descripción del tema">
+                </div>
+
+                <div class="form-group">
+                    <label for="mensaje">💬 Mensaje *</label>
+                    <textarea 
+                        id="mensaje"
+                        name="mensaje"
+                        [(ngModel)]="formData.mensaje"
+                        placeholder="Describe tu consulta, problema o solicitud de ayuda personalizada..."
+                        rows="8"
+                        required></textarea>
+                    <small class="form-hint">Mínimo 20 caracteres. Sé lo más específico posible para poder ayudarte mejor.</small>
+                </div>
+
+                <div class="form-actions">
+                    <button 
+                        type="submit" 
+                        class="submit-btn"
+                        [disabled]="isLoading">
+                        <span *ngIf="isLoading" class="loading-spinner"></span>
+                        {{ isLoading ? 'Enviando...' : '📤 Enviar Solicitud' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="faq-section">
+        <h2>❓ Preguntas Frecuentes</h2>
+        <div class="faq-grid">
+            <div class="faq-item">
+                <h4>¿Cómo cambio el tamaño de la fuente?</h4>
+                <p>Ve a <strong>Configuración</strong> en el menú y selecciona el tamaño de fuente que prefieras (Normal, Grande o Extra Grande).</p>
+            </div>
+
+            <div class="faq-item">
+                <h4>¿Puedo usar el modo oscuro?</h4>
+                <p>Sí, en <strong>Configuración</strong> puedes cambiar entre modo claro, oscuro o alto contraste.</p>
+            </div>
+
+            <div class="faq-item">
+                <h4>¿Cómo funciona la detección de señas?</h4>
+                <p>La aplicación utiliza inteligencia artificial para detectar las señas en tiempo real a través de tu cámara web.</p>
+            </div>
+
+            <div class="faq-item">
+                <h4>¿Necesito permisos especiales?</h4>
+                <p>Solo necesitas permitir el acceso a tu cámara web para que la aplicación pueda detectar las señas.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-actions">
+        <button class="back-btn" routerLink="/modulos/letra" *ngIf="isAuthenticated">
+            ← Volver a Módulos
+        </button>
+        <button class="config-btn" routerLink="/configuracion" *ngIf="isAuthenticated">
+            ⚙️ Ir a Configuración
+        </button>
+        <button class="login-btn" routerLink="/login" *ngIf="!isAuthenticated">
+            🔐 Iniciar Sesión
+        </button>
+    </div>
+</div>
+

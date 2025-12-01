@@ -1,6 +1,8 @@
-import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
+import { AuthService } from '../../auth.service';
+import { ProfileService } from '../../profile.service';
 
 @Component({
   selector: 'app-letra',
@@ -22,7 +24,11 @@ export class LetraComponent implements OnInit, AfterViewInit, OnDestroy {
   
   private updateInterval: any;
   
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Inject(AuthService) private authService: AuthService,
+    @Inject(ProfileService) private profileService: ProfileService
+  ) {}
   
   ngOnInit() {
     console.log('LetraComponent inicializado');
@@ -66,6 +72,12 @@ export class LetraComponent implements OnInit, AfterViewInit, OnDestroy {
   nextLetter() {
     this.http.post<any>(`${this.flaskUrl}/next_letter`, {}).subscribe({
       next: (data) => {
+        // Actualizar progreso del usuario (estimamos 2 minutos por lección)
+        const username = this.authService.getUsername();
+        if (username) {
+          this.profileService.updateModuleProgress(username, 'letras', 2);
+        }
+        
         if (data.completed) {
           this.isCompleted = true;
           this.targetLetter = '✓';
@@ -75,6 +87,29 @@ export class LetraComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       error: (error) => {
         console.error('Error al avanzar letra:', error);
+      }
+    });
+  }
+
+  skipLetter() {
+    // Saltar sin necesidad de detección
+    this.http.post<any>(`${this.flaskUrl}/next_letter`, {}).subscribe({
+      next: (data) => {
+        // Actualizar progreso del usuario (estimamos 2 minutos por lección)
+        const username = this.authService.getUsername();
+        if (username) {
+          this.profileService.updateModuleProgress(username, 'letras', 2);
+        }
+        
+        if (data.completed) {
+          this.isCompleted = true;
+          this.targetLetter = '✓';
+        } else {
+          this.updateInfo();
+        }
+      },
+      error: (error) => {
+        console.error('Error al saltar letra:', error);
       }
     });
   }

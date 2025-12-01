@@ -12,11 +12,13 @@ import { CommonModule } from '@angular/common';
 })
 export class Navbar implements OnInit {
   username: string | null = null;
+  isAdmin: boolean = false;
 
   constructor(private authService: AuthService) {}
 
   ngOnInit(): void {
     this.username = this.authService.getUsername();
+    this.isAdmin = this.authService.isAdmin();
   }
 
   logout(): void {

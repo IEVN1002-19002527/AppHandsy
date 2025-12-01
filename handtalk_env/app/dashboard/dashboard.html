@@ -1,0 +1,198 @@
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>📊 Panel de Administración</h1>
+        <p class="welcome-text">Bienvenido, <strong>{{ currentUser }}</strong></p>
+    </div>
+
+    <div class="messages">
+        <div class="error-message" *ngIf="errorMessage">
+            ⚠️ {{ errorMessage }}
+        </div>
+        <div class="success-message" *ngIf="successMessage">
+            ✅ {{ successMessage }}
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <div class="stat-value">{{ totalUsers }}</div>
+                <div class="stat-label">Total de Usuarios</div>
+            </div>
+        </div>
+
+        <div class="stat-card admin-card">
+            <div class="stat-icon">👑</div>
+            <div class="stat-content">
+                <div class="stat-value">{{ totalAdmins }}</div>
+                <div class="stat-label">Administradores</div>
+            </div>
+        </div>
+
+        <div class="stat-card user-card">
+            <div class="stat-icon">👤</div>
+            <div class="stat-content">
+                <div class="stat-value">{{ totalRegularUsers }}</div>
+                <div class="stat-label">Usuarios Regulares</div>
+            </div>
+        </div>
+
+        <a routerLink="/estadisticas" class="stat-card stats-link-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <div class="stat-label">Estadísticas Globales</div>
+                <div class="stat-description">Ver análisis completo de la plataforma</div>
+                <div class="stat-arrow">→</div>
+            </div>
+        </a>
+    </div>
+
+    <div class="users-section">
+        <div class="section-header">
+            <h2>👥 Gestión de Usuarios y Control de Acceso por Roles</h2>
+            <div class="header-actions">
+                <button class="add-btn" (click)="openAddUserForm()">➕ Agregar Usuario</button>
+                <button class="refresh-btn" (click)="loadUsers()">🔄 Actualizar</button>
+            </div>
+        </div>
+
+        <div class="role-info-box">
+            <h3>📋 Control de Acceso por Roles</h3>
+            <p>Gestiona los permisos de acceso de los usuarios asignando roles:</p>
+            <div class="role-types">
+                <div class="role-type">
+                    <strong>👑 Administrador:</strong> Acceso completo al sistema, gestión de usuarios, dashboard, copias de seguridad y configuración del sistema.
+                </div>
+                <div class="role-type">
+                    <strong>👤 Usuario:</strong> Acceso a módulos de aprendizaje, configuración personal y centro de ayuda. Sin acceso administrativo.
+                </div>
+            </div>
+            <p class="role-note">💡 Puedes cambiar el rol de cualquier usuario desde el botón "Editar" en la tabla de usuarios.</p>
+        </div>
+
+        <div class="users-table-container">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let user of users">
+                        <td class="username-cell">
+                            <strong>{{ user.username }}</strong>
+                        </td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            <span class="badge" [class]="getRoleBadgeClass(user.role)">
+                                {{ getRoleLabel(user.role) }}
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            <button 
+                                class="edit-btn" 
+                                (click)="openEditUserForm(user.username)"
+                                title="Editar usuario">
+                                ✏️ Editar
+                            </button>
+                            <button 
+                                class="delete-btn" 
+                                (click)="deleteUser(user.username)"
+                                [disabled]="user.username === 'admin'"
+                                [title]="user.username === 'admin' ? 'No se puede eliminar al administrador principal' : 'Eliminar usuario'">
+                                🗑️ Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="users.length === 0">
+                        <td colspan="4" class="no-users">No hay usuarios registrados</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal de Formulario de Usuario -->
+    <div class="modal-overlay" *ngIf="showUserForm" (click)="closeUserForm()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3>{{ isEditing ? '✏️ Editar Usuario' : '➕ Agregar Usuario' }}</h3>
+                <button class="close-btn" (click)="closeUserForm()">×</button>
+            </div>
+
+            <form (ngSubmit)="saveUser()" class="user-form">
+                <div class="form-group">
+                    <label for="formUsername">👤 Usuario *</label>
+                    <input 
+                        type="text" 
+                        id="formUsername"
+                        [(ngModel)]="formUsername"
+                        name="formUsername"
+                        placeholder="Nombre de usuario"
+                        required
+                        [readonly]="isEditing && editingUsername === 'admin'">
+                    <small *ngIf="isEditing && editingUsername === 'admin'" class="form-hint">
+                        No se puede cambiar el nombre del administrador principal
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="formEmail">📧 Email *</label>
+                    <input 
+                        type="email" 
+                        id="formEmail"
+                        [(ngModel)]="formEmail"
+                        name="formEmail"
+                        placeholder="usuario@ejemplo.com"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="formPassword">
+                        🔒 Contraseña {{ isEditing ? '(dejar vacío para mantener)' : '*' }}
+                    </label>
+                    <input 
+                        type="password" 
+                        id="formPassword"
+                        [(ngModel)]="formPassword"
+                        name="formPassword"
+                        [placeholder]="isEditing ? 'Dejar vacío para mantener la contraseña actual' : 'Mínimo 6 caracteres'"
+                        [required]="!isEditing"
+                        [minlength]="isEditing ? 0 : 6">
+                </div>
+
+                <div class="form-group">
+                    <label for="formRole">👑 Rol *</label>
+                    <select 
+                        id="formRole"
+                        [(ngModel)]="formRole"
+                        name="formRole"
+                        required>
+                        <option value="user">Usuario</option>
+                        <option value="admin">Administrador</option>
+                    </select>
+                    <small class="form-hint">
+                        Los administradores tienen acceso completo al sistema
+                    </small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" (click)="closeUserForm()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="save-btn">
+                        {{ isEditing ? '💾 Guardar Cambios' : '✨ Crear Usuario' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard-footer">
+        <button class="back-btn" routerLink="/modulos/letra">← Volver a Módulos</button>
+    </div>
+</div>

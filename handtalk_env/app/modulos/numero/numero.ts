@@ -1,6 +1,8 @@
-import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
+import { AuthService } from '../../auth.service';
+import { ProfileService } from '../../profile.service';
 
 @Component({
   selector: 'app-numero',
@@ -21,7 +23,11 @@ export class NumeroComponent implements OnInit, AfterViewInit, OnDestroy {
   
   private updateInterval: any;
   
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Inject(AuthService) private authService: AuthService,
+    @Inject(ProfileService) private profileService: ProfileService
+  ) {}
   
   ngOnInit() {
     console.log('NumeroComponent inicializado');
@@ -64,6 +70,12 @@ export class NumeroComponent implements OnInit, AfterViewInit, OnDestroy {
   nextNumber() {
     this.http.post<any>(`${this.flaskUrl}/next_number`, {}).subscribe({
       next: (data) => {
+        // Actualizar progreso del usuario (estimamos 2 minutos por lección)
+        const username = this.authService.getUsername();
+        if (username) {
+          this.profileService.updateModuleProgress(username, 'numeros', 2);
+        }
+        
         if (data.completed) {
           this.isCompleted = true;
           this.targetNumber = '✓';
@@ -73,6 +85,29 @@ export class NumeroComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       error: (error) => {
         console.error('Error al avanzar número:', error);
+      }
+    });
+  }
+
+  skipNumber() {
+    // Saltar sin necesidad de detección
+    this.http.post<any>(`${this.flaskUrl}/next_number`, {}).subscribe({
+      next: (data) => {
+        // Actualizar progreso del usuario (estimamos 2 minutos por lección)
+        const username = this.authService.getUsername();
+        if (username) {
+          this.profileService.updateModuleProgress(username, 'numeros', 2);
+        }
+        
+        if (data.completed) {
+          this.isCompleted = true;
+          this.targetNumber = '✓';
+        } else {
+          this.updateInfo();
+        }
+      },
+      error: (error) => {
+        console.error('Error al saltar número:', error);
       }
     });
   }

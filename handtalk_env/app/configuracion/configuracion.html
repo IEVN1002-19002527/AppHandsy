@@ -1,0 +1,95 @@
+<div class="configuracion-container">
+    <div class="config-header">
+        <h1>⚙️ Configuración de Accesibilidad</h1>
+        <p class="subtitle">Personaliza la apariencia según tus necesidades</p>
+    </div>
+
+    <div class="success-message" *ngIf="successMessage">
+        ✅ {{ successMessage }}
+    </div>
+
+    <div class="settings-grid">
+        <!-- Tamaño de Fuente -->
+        <div class="setting-card">
+            <div class="setting-header">
+                <div class="setting-icon">🔤</div>
+                <div class="setting-title">
+                    <h3>Tamaño de Fuente</h3>
+                    <p class="setting-description">Ajusta el tamaño del texto para mejorar la legibilidad</p>
+                </div>
+            </div>
+            <div class="setting-controls">
+                <label class="radio-option" *ngFor="let size of ['normal', 'large', 'extra-large']">
+                    <input 
+                        type="radio" 
+                        name="fontSize"
+                        [value]="size"
+                        [(ngModel)]="settings.fontSize"
+                        (change)="onFontSizeChange()">
+                    <span class="radio-label">
+                        <span class="radio-text">{{ getFontSizeLabel(size) }}</span>
+                        <span class="radio-preview" [class]="'preview-' + size">Aa</span>
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Tema -->
+        <div class="setting-card">
+            <div class="setting-header">
+                <div class="setting-icon">🎨</div>
+                <div class="setting-title">
+                    <h3>Tema Visual</h3>
+                    <p class="setting-description">Elige entre modo claro, oscuro o alto contraste</p>
+                </div>
+            </div>
+            <div class="setting-controls">
+                <label class="radio-option" *ngFor="let theme of ['light', 'dark', 'high-contrast']">
+                    <input 
+                        type="radio" 
+                        name="theme"
+                        [value]="theme"
+                        [(ngModel)]="settings.theme"
+                        (change)="onThemeChange()">
+                    <span class="radio-label">
+                        <span class="theme-preview" [class]="'theme-' + theme"></span>
+                        <span class="radio-text">{{ getThemeLabel(theme) }}</span>
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Alto Contraste -->
+        <div class="setting-card">
+            <div class="setting-header">
+                <div class="setting-icon">👁️</div>
+                <div class="setting-title">
+                    <h3>Alto Contraste</h3>
+                    <p class="setting-description">Activa el modo de alto contraste para mejorar la visibilidad</p>
+                </div>
+            </div>
+            <div class="setting-controls">
+                <label class="toggle-option">
+                    <input 
+                        type="checkbox"
+                        [(ngModel)]="settings.highContrast"
+                        (change)="onHighContrastChange()">
+                    <span class="toggle-slider"></span>
+                    <span class="toggle-label">
+                        {{ settings.highContrast ? 'Activado' : 'Desactivado' }}
+                    </span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions-section">
+        <button class="reset-btn" (click)="resetSettings()">
+            🔄 Restaurar Valores por Defecto
+        </button>
+        <button class="back-btn" routerLink="/modulos/letra">
+            ← Volver a Módulos
+        </button>
+    </div>
+</div>
+

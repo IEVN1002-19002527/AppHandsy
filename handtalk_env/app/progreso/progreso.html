@@ -1,0 +1,160 @@
+<div class="progreso-container">
+    <div class="progreso-header">
+        <h1>📈 Panel de Progreso</h1>
+        <p class="subtitle">Monitorea tu desarrollo y mejora continuamente</p>
+    </div>
+
+    <!-- Nivel y Progreso General -->
+    <div class="level-section">
+        <div class="level-card">
+            <div class="level-info">
+                <div class="level-number">Nivel {{ getLevel() }}</div>
+                <div class="level-label">Progreso General</div>
+            </div>
+            <div class="progress-ring">
+                <svg class="progress-svg" viewBox="0 0 100 100">
+                    <circle class="progress-bg" cx="50" cy="50" r="45"></circle>
+                    <circle 
+                        class="progress-bar" 
+                        cx="50" 
+                        cy="50" 
+                        r="45"
+                        [style.stroke-dasharray]="283"
+                        [style.stroke-dashoffset]="283 - (283 * getProgressPercentage() / 100)">
+                    </circle>
+                </svg>
+                <div class="progress-text">{{ getProgressPercentage() }}%</div>
+            </div>
+        </div>
+        <div class="stats-summary">
+            <div class="summary-item">
+                <div class="summary-icon">📚</div>
+                <div class="summary-content">
+                    <div class="summary-value">{{ profile?.statistics?.lessonsCompleted || 0 }}</div>
+                    <div class="summary-label">Lecciones</div>
+                </div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-icon">⏱️</div>
+                <div class="summary-content">
+                    <div class="summary-value">{{ getTotalTimeFormatted() }}</div>
+                    <div class="summary-label">Tiempo</div>
+                </div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-icon">🔥</div>
+                <div class="summary-content">
+                    <div class="summary-value">{{ getStreakDays() }}</div>
+                    <div class="summary-label">Días Racha</div>
+                </div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-icon">🏆</div>
+                <div class="summary-content">
+                    <div class="summary-value">{{ profile?.statistics?.achievements?.length || 0 }}</div>
+                    <div class="summary-label">Logros</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progreso por Módulos -->
+    <div class="modules-progress-section">
+        <h3>📊 Progreso por Módulos</h3>
+        <div class="modules-grid">
+            <div class="module-card" *ngFor="let module of getModuleProgress()">
+                <div class="module-header">
+                    <span class="module-icon">{{ module.icon }}</span>
+                    <span class="module-name">{{ module.name }}</span>
+                </div>
+                <div class="module-progress-bar">
+                    <div 
+                        class="module-progress-fill" 
+                        [style.width.%]="(module.completed / module.total) * 100">
+                    </div>
+                </div>
+                <div class="module-stats">
+                    <span>{{ module.completed }}/{{ module.total }} completadas</span>
+                    <span class="module-percentage">{{ Math.round((module.completed / module.total) * 100) }}%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historial de Actividades -->
+    <div class="activity-history-section">
+        <h3>📅 Historial de Actividades</h3>
+        <div class="activity-list">
+            <div class="activity-item" *ngFor="let activity of getActivityHistory()">
+                <div class="activity-date">{{ formatActivityDate(activity.date) }}</div>
+                <div class="activity-content">
+                    <div class="activity-module">{{ activity.module }}</div>
+                    <div class="activity-details">
+                        <span>{{ activity.lessons }} lección{{ activity.lessons !== 1 ? 'es' : '' }}</span>
+                        <span>•</span>
+                        <span>{{ activity.time }} min</span>
+                    </div>
+                </div>
+            </div>
+            <div class="no-activities" *ngIf="getActivityHistory().length === 0">
+                <p>No hay actividades registradas aún. ¡Comienza a practicar para ver tu historial!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logros -->
+    <div class="achievements-section" *ngIf="profile && profile.statistics && profile.statistics.achievements && profile.statistics.achievements.length > 0">
+        <h3>🏆 Logros Obtenidos</h3>
+        <div class="achievements-list">
+            <div 
+                class="achievement-badge"
+                *ngFor="let achievementId of profile!.statistics!.achievements!">
+                <span class="achievement-icon">{{ getAchievementIcon(achievementId) }}</span>
+                <span class="achievement-name">{{ getAchievementName(achievementId) }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sugerencias de Aprendizaje -->
+    <div class="recommendations-section">
+        <h3>💡 Rutas de Aprendizaje Sugeridas</h3>
+        <div class="recommendations-grid">
+            <div class="recommendation-card">
+                <div class="recommendation-header">
+                    <span class="recommendation-icon">🎯</span>
+                    <h4>Módulos Recomendados</h4>
+                </div>
+                <div class="recommendation-content">
+                    <ul class="recommendation-list">
+                        <li *ngFor="let module of getRecommendedModules()">
+                            <span class="check-icon">✓</span> {{ module }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="recommendation-card">
+                <div class="recommendation-header">
+                    <span class="recommendation-icon">📈</span>
+                    <h4>Áreas de Mejora</h4>
+                </div>
+                <div class="recommendation-content">
+                    <ul class="recommendation-list">
+                        <li *ngFor="let area of getAreasForImprovement()">
+                            <span class="improve-icon">→</span> {{ area }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-actions">
+        <button class="back-btn" routerLink="/perfil">
+            ← Volver al Perfil
+        </button>
+        <button class="modules-btn" routerLink="/modulos/letra">
+            📚 Ir a Módulos
+        </button>
+    </div>
+</div>
+

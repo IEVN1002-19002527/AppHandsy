@@ -1,0 +1,231 @@
+<div class="seguridad-container">
+    <div class="seguridad-header">
+        <h1>🔒 Seguridad y Privacidad</h1>
+        <p class="subtitle">Información sobre cómo protegemos tus datos y gestionamos la seguridad del sistema</p>
+    </div>
+
+    <div class="messages">
+        <div class="error-message" *ngIf="errorMessage">
+            ⚠️ {{ errorMessage }}
+        </div>
+        <div class="success-message" *ngIf="successMessage">
+            ✅ {{ successMessage }}
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <!-- Políticas de Privacidad -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-icon">📋</div>
+                <h2>Políticas de Privacidad</h2>
+            </div>
+            <div class="section-content">
+                <h3>Recopilación de Datos</h3>
+                <p>Recopilamos únicamente la información necesaria para proporcionar nuestros servicios:</p>
+                <ul>
+                    <li><strong>Datos de cuenta:</strong> Nombre de usuario, email y contraseña (encriptada)</li>
+                    <li><strong>Datos de sesión:</strong> Información de inicio de sesión y actividad</li>
+                    <li><strong>Preferencias:</strong> Configuraciones de accesibilidad y personalización</li>
+                </ul>
+
+                <h3>Uso de Datos</h3>
+                <p>Utilizamos tus datos para:</p>
+                <ul>
+                    <li>Proporcionar y mejorar nuestros servicios</li>
+                    <li>Personalizar tu experiencia</li>
+                    <li>Responder a tus solicitudes de soporte</li>
+                    <li>Cumplir con obligaciones legales</li>
+                </ul>
+
+                <h3>Protección de Datos</h3>
+                <p>Implementamos medidas de seguridad técnicas y organizativas para proteger tus datos personales contra acceso no autorizado, alteración, divulgación o destrucción.</p>
+
+                <h3>Derechos del Usuario</h3>
+                <p>Tienes derecho a:</p>
+                <ul>
+                    <li>Acceder a tus datos personales</li>
+                    <li>Rectificar información incorrecta</li>
+                    <li>Solicitar la eliminación de tus datos</li>
+                    <li>Oponerte al procesamiento de tus datos</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Autenticación -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-icon">🔐</div>
+                <h2>Autenticación y Seguridad</h2>
+            </div>
+            <div class="section-content">
+                <h3>Sistema de Autenticación</h3>
+                <p>Nuestro sistema utiliza autenticación basada en credenciales:</p>
+                <ul>
+                    <li><strong>Contraseñas:</strong> Almacenadas de forma segura (en producción se usaría hash)</li>
+                    <li><strong>Sesiones:</strong> Tokens de sesión con expiración automática (24 horas)</li>
+                    <li><strong>Validación:</strong> Verificación de credenciales en cada solicitud</li>
+                </ul>
+
+                <h3>Mejores Prácticas</h3>
+                <p>Recomendaciones de seguridad:</p>
+                <ul>
+                    <li>Usa contraseñas fuertes y únicas</li>
+                    <li>No compartas tus credenciales</li>
+                    <li>Cierra sesión cuando uses dispositivos compartidos</li>
+                    <li>Cambia tu contraseña periódicamente</li>
+                </ul>
+
+                <h3>Roles y Permisos</h3>
+                <p>El sistema utiliza un modelo de roles:</p>
+                <ul>
+                    <li><strong>Usuario:</strong> Acceso a módulos de aprendizaje</li>
+                    <li><strong>Administrador:</strong> Acceso completo incluyendo gestión de usuarios y sistema</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Monitoreo -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-icon">📊</div>
+                <h2>Monitoreo y Auditoría</h2>
+            </div>
+            <div class="section-content">
+                <h3>Actividad del Sistema</h3>
+                <p>Monitoreamos las siguientes actividades:</p>
+                <ul>
+                    <li>Inicios de sesión y cierres de sesión</li>
+                    <li>Accesos a módulos y funcionalidades</li>
+                    <li>Cambios en configuraciones críticas</li>
+                    <li>Operaciones administrativas</li>
+                </ul>
+
+                <h3>Registros de Auditoría</h3>
+                <p>Mantenemos registros de:</p>
+                <ul>
+                    <li>Fecha y hora de eventos</li>
+                    <li>Usuario que realizó la acción</li>
+                    <li>Tipo de operación</li>
+                    <li>Resultado de la operación</li>
+                </ul>
+
+                <h3>Retención de Datos</h3>
+                <p>Los registros de auditoría se conservan durante un período razonable para fines de seguridad y cumplimiento legal.</p>
+            </div>
+        </div>
+
+        <!-- Copias de Seguridad -->
+        <div class="section-card" *ngIf="isAdmin">
+            <div class="section-header">
+                <div class="section-icon">💾</div>
+                <h2>Copias de Seguridad</h2>
+            </div>
+            <div class="section-content">
+                <h3>Gestión de Respaldo</h3>
+                <p>Como administrador, puedes crear y restaurar copias de seguridad del sistema.</p>
+
+                <div class="backup-section">
+                    <h4>Crear Copia de Seguridad</h4>
+                    <p class="backup-description">Genera un archivo de respaldo que incluye:</p>
+                    <ul>
+                        <li>Usuarios y roles</li>
+                        <li>Solicitudes de ayuda</li>
+                        <li>Configuraciones de accesibilidad</li>
+                    </ul>
+                    <button class="backup-btn" (click)="createBackup()">
+                        💾 Crear Copia de Seguridad
+                    </button>
+                </div>
+
+                <div class="restore-section">
+                    <h4>Restaurar Copia de Seguridad</h4>
+                    <p class="backup-description">Restaura los datos desde un archivo de respaldo anterior.</p>
+                    <div class="file-upload">
+                        <input 
+                            type="file" 
+                            id="backupFile"
+                            accept=".json"
+                            (change)="onFileSelected($event)"
+                            style="display: none;">
+                        <label for="backupFile" class="file-label">
+                            📁 Seleccionar Archivo de Respaldo
+                        </label>
+                        <span class="file-name" *ngIf="backupFileName">{{ backupFileName }}</span>
+                    </div>
+                    <small class="warning-text">⚠️ La restauración sobrescribirá todos los datos actuales</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control de Acceso por Roles (Solo Admin) -->
+        <div class="section-card" *ngIf="isAdmin">
+            <div class="section-header">
+                <div class="section-icon">👥</div>
+                <h2>Control de Acceso por Roles</h2>
+            </div>
+            <div class="section-content">
+                <h3>Gestión de Permisos</h3>
+                <p>Como administrador, puedes gestionar el acceso de usuarios mediante roles:</p>
+
+                <div class="roles-info">
+                    <div class="role-item">
+                        <div class="role-badge admin-badge">👑 Administrador</div>
+                        <ul>
+                            <li>Acceso completo al sistema</li>
+                            <li>Gestión de usuarios</li>
+                            <li>Dashboard administrativo</li>
+                            <li>Copias de seguridad</li>
+                            <li>Control de acceso por roles</li>
+                        </ul>
+                    </div>
+
+                    <div class="role-item">
+                        <div class="role-badge user-badge">👤 Usuario</div>
+                        <ul>
+                            <li>Acceso a módulos de aprendizaje</li>
+                            <li>Configuración personal</li>
+                            <li>Centro de ayuda</li>
+                            <li>Sin acceso administrativo</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="admin-actions">
+                    <p><strong>Gestiona roles desde el Dashboard:</strong></p>
+                    <button class="dashboard-btn" routerLink="/dashboard">
+                        👑 Ir al Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información General -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-icon">ℹ️</div>
+                <h2>Información Adicional</h2>
+            </div>
+            <div class="section-content">
+                <h3>Contacto</h3>
+                <p>Para preguntas sobre seguridad y privacidad, contacta a través del <a routerLink="/ayuda" class="help-link">Centro de Ayuda</a>.</p>
+
+                <h3>Actualizaciones</h3>
+                <p>Esta política puede actualizarse periódicamente. Te notificaremos sobre cambios significativos.</p>
+
+                <h3>Última Actualización</h3>
+                <p>{{ getCurrentDate() }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-actions">
+        <button class="back-btn" routerLink="/modulos/letra" *ngIf="currentUser">
+            ← Volver a Módulos
+        </button>
+        <button class="help-btn" routerLink="/ayuda">
+            🆘 Centro de Ayuda
+        </button>
+    </div>
+</div>
+

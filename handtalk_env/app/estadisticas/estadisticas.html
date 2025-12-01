@@ -1,0 +1,219 @@
+<div class="estadisticas-container">
+    <div class="estadisticas-header">
+        <h1>📊 Estadísticas Globales</h1>
+        <p class="subtitle">Análisis completo del uso de la plataforma y comportamiento de usuarios</p>
+    </div>
+
+    <!-- Selector de Período -->
+    <div class="period-selector">
+        <label>Período de análisis:</label>
+        <select [(ngModel)]="selectedPeriod" (change)="onPeriodChange()">
+            <option value="day">Por Día</option>
+            <option value="week">Por Semana</option>
+            <option value="month">Por Mes</option>
+        </select>
+        <div class="download-actions">
+            <button class="download-btn" (click)="downloadReport()">
+                📥 Descargar Reporte JSON
+            </button>
+            <button class="download-btn csv-btn" (click)="downloadCSVReport()">
+                📊 Descargar CSV
+            </button>
+        </div>
+    </div>
+
+    <!-- Usuarios Activos -->
+    <div class="stats-section">
+        <div class="section-header">
+            <h2>👥 Usuarios Activos</h2>
+            <p class="section-description">Número de usuarios activos por {{ selectedPeriod === 'day' ? 'día' : selectedPeriod === 'week' ? 'semana' : 'mes' }}</p>
+        </div>
+        <div class="chart-container">
+            <div class="bar-chart">
+                <div class="chart-bars">
+                    <div class="bar-item" *ngFor="let stat of activeUsers">
+                        <div class="bar-wrapper">
+                            <div 
+                                class="bar" 
+                                [style.height.%]="(stat.users / getMaxUsers()) * 100"
+                                [title]="stat.users + ' usuarios'">
+                            </div>
+                        </div>
+                        <div class="bar-label">{{ stat.period }}</div>
+                        <div class="bar-value">{{ stat.users }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-summary">
+                <div class="summary-card">
+                    <div class="summary-icon">👥</div>
+                    <div class="summary-content">
+                        <div class="summary-value">{{ getTotalUsers() }}</div>
+                        <div class="summary-label">Total Usuarios</div>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">⏱️</div>
+                    <div class="summary-content">
+                        <div class="summary-value">{{ getAverageTime() }}</div>
+                        <div class="summary-label">Tiempo Promedio (min)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Módulos Más Utilizados -->
+    <div class="stats-section">
+        <div class="section-header">
+            <h2>📚 Módulos Más Utilizados</h2>
+            <p class="section-description">Distribución del uso de cada módulo de aprendizaje</p>
+        </div>
+        <div class="modules-chart">
+            <div class="module-item" *ngFor="let module of moduleUsage">
+                <div class="module-info">
+                    <span class="module-icon">{{ module.icon }}</span>
+                    <span class="module-name">{{ module.name }}</span>
+                </div>
+                <div class="module-bar-container">
+                    <div 
+                        class="module-bar" 
+                        [style.width.%]="module.percentage"
+                        [title]="module.usage + ' usos'">
+                        <span class="module-bar-text">{{ module.percentage }}%</span>
+                    </div>
+                </div>
+                <div class="module-usage">{{ module.usage }} usos</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Niveles de Progreso Promedio -->
+    <div class="stats-section">
+        <div class="section-header">
+            <h2>📈 Niveles de Progreso Promedio</h2>
+            <p class="section-description">Distribución de usuarios por nivel alcanzado</p>
+        </div>
+        <div class="progress-chart">
+            <div class="progress-item" *ngFor="let progress of averageProgress">
+                <div class="progress-level">
+                    <span class="level-badge">Nivel {{ progress.level }}</span>
+                    <span class="level-users">{{ progress.users }} usuarios</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div 
+                        class="progress-bar-fill" 
+                        [style.width.%]="progress.percentage">
+                    </div>
+                </div>
+                <div class="progress-percentage">{{ progress.percentage }}%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tiempos de Interacción -->
+    <div class="stats-section">
+        <div class="section-header">
+            <h2>⏱️ Tiempos de Interacción</h2>
+            <p class="section-description">Tiempo promedio de interacción por {{ selectedPeriod === 'day' ? 'día' : selectedPeriod === 'week' ? 'semana' : 'mes' }}</p>
+        </div>
+        <div class="time-chart">
+            <div class="time-item" *ngFor="let time of interactionTimes">
+                <div class="time-period">{{ time.period }}</div>
+                <div class="time-bar-container">
+                    <div 
+                        class="time-bar" 
+                        [style.width.%]="(time.averageTime / 60) * 100">
+                    </div>
+                </div>
+                <div class="time-value">{{ time.averageTime }} min</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tendencias de Aprendizaje -->
+    <div class="stats-section">
+        <div class="section-header">
+            <h2>📉 Tendencias de Aprendizaje</h2>
+            <p class="section-description">Evolución de lecciones completadas y usuarios activos</p>
+        </div>
+        <div class="trends-chart">
+            <div class="trends-legend">
+                <div class="legend-item">
+                    <span class="legend-color lessons"></span>
+                    <span>Lecciones Completadas</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color users"></span>
+                    <span>Usuarios Activos</span>
+                </div>
+            </div>
+            <div class="trends-bars">
+                <div class="trend-item" *ngFor="let trend of learningTrends">
+                    <div class="trend-date">{{ trend.date | date:'shortDate' }}</div>
+                    <div class="trend-bars-container">
+                        <div 
+                            class="trend-bar lessons-bar" 
+                            [style.height.%]="(trend.lessons / getMaxLessons()) * 100"
+                            [title]="trend.lessons + ' lecciones'">
+                        </div>
+                        <div 
+                            class="trend-bar users-bar" 
+                            [style.height.%]="(trend.users / getMaxTrendUsers()) * 100"
+                            [title]="trend.users + ' usuarios'">
+                        </div>
+                    </div>
+                    <div class="trend-values">
+                        <span>{{ trend.lessons }} lecciones</span>
+                        <span>{{ trend.users }} usuarios</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumen General -->
+    <div class="summary-section">
+        <h2>📋 Resumen General</h2>
+        <div class="summary-grid">
+            <div class="summary-box">
+                <div class="summary-box-icon">👥</div>
+                <div class="summary-box-content">
+                    <div class="summary-box-value">{{ getTotalUsers() }}</div>
+                    <div class="summary-box-label">Usuarios Totales</div>
+                </div>
+            </div>
+            <div class="summary-box">
+                <div class="summary-box-icon">📚</div>
+                <div class="summary-box-content">
+                    <div class="summary-box-value">{{ getTotalModuleUsage() }}</div>
+                    <div class="summary-box-label">Total de Usos</div>
+                </div>
+            </div>
+            <div class="summary-box">
+                <div class="summary-box-icon">⏱️</div>
+                <div class="summary-box-content">
+                    <div class="summary-box-value">{{ getAverageInteractionTime() }}</div>
+                    <div class="summary-box-label">Tiempo Promedio (min)</div>
+                </div>
+            </div>
+            <div class="summary-box">
+                <div class="summary-box-icon">📈</div>
+                <div class="summary-box-content">
+                    <div class="summary-box-value">{{ getAverageLevel() }}</div>
+                    <div class="summary-box-label">Nivel Promedio</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-actions">
+        <button class="back-btn" routerLink="/perfil">
+            ← Volver al Perfil
+        </button>
+        <button class="refresh-btn" (click)="loadStatistics()">
+            🔄 Actualizar Estadísticas
+        </button>
+    </div>
+</div>
+

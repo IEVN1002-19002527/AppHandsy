@@ -1,0 +1,242 @@
+<div class="multimedia-container">
+    <div class="multimedia-header">
+        <h1>📸 Gestión de Contenido Multimedia</h1>
+        <p class="subtitle">Administra imágenes y videos para todas las páginas del sistema</p>
+    </div>
+
+    <div class="messages">
+        <div class="error-message" *ngIf="errorMessage">
+            ⚠️ {{ errorMessage }}
+        </div>
+        <div class="success-message" *ngIf="successMessage">
+            ✅ {{ successMessage }}
+        </div>
+    </div>
+
+    <!-- Filtros y Búsqueda -->
+    <div class="filters-section">
+        <div class="filters-grid">
+            <div class="filter-group">
+                <label>Tipo</label>
+                <select [(ngModel)]="filterType" (change)="onFilterChange()">
+                    <option value="all">Todos</option>
+                    <option value="image">Imágenes</option>
+                    <option value="video">Videos</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Categoría</label>
+                <select [(ngModel)]="filterCategory" (change)="onFilterChange()">
+                    <option value="all">Todas</option>
+                    <option *ngFor="let cat of categories" [value]="cat.value">{{ cat.label }}</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Página</label>
+                <select [(ngModel)]="filterPage" (change)="onFilterChange()">
+                    <option value="all">Todas</option>
+                    <option *ngFor="let page of pages" [value]="page.value">{{ page.label }}</option>
+                </select>
+            </div>
+
+            <div class="filter-group search-group">
+                <label>Búsqueda</label>
+                <input 
+                    type="text" 
+                    [(ngModel)]="searchTerm"
+                    (input)="onFilterChange()"
+                    placeholder="Buscar por título, descripción...">
+            </div>
+        </div>
+
+        <div class="actions-header">
+            <div class="stats">
+                <span>Total: <strong>{{ filteredItems.length }}</strong> elementos</span>
+            </div>
+            <button class="add-btn" (click)="openAddForm()">
+                ➕ Agregar Contenido
+            </button>
+        </div>
+    </div>
+
+    <!-- Grid de Contenido -->
+    <div class="content-grid" *ngIf="filteredItems.length > 0">
+        <div class="content-card" *ngFor="let item of filteredItems">
+            <div class="card-header">
+                <div class="card-type">
+                    <span class="type-icon">{{ getTypeIcon(item.type) }}</span>
+                    <span class="type-label">{{ item.type === 'image' ? 'Imagen' : 'Video' }}</span>
+                </div>
+                <div class="card-actions">
+                    <button class="edit-btn" (click)="openEditForm(item)" title="Editar">
+                        ✏️
+                    </button>
+                    <button class="delete-btn" (click)="deleteItem(item.id)" title="Eliminar">
+                        🗑️
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-preview">
+                <img *ngIf="item.type === 'image'" [src]="item.url" [alt]="item.title">
+                <video *ngIf="item.type === 'video'" [src]="item.url" controls></video>
+            </div>
+
+            <div class="card-body">
+                <h3 class="card-title">{{ item.title }}</h3>
+                <p class="card-description" *ngIf="item.description">{{ item.description }}</p>
+                
+                <div class="card-info">
+                    <div class="info-item">
+                        <strong>📁 Archivo:</strong> {{ item.fileName }}
+                    </div>
+                    <div class="info-item">
+                        <strong>📊 Tamaño:</strong> {{ getFileSize(item.fileSize) }}
+                    </div>
+                    <div class="info-item">
+                        <strong>🏷️ Categoría:</strong> {{ item.category }}
+                    </div>
+                    <div class="info-item">
+                        <strong>📄 Página:</strong> {{ item.page }}
+                    </div>
+                    <div class="info-item">
+                        <strong>📅 Creado:</strong> {{ item.createdAt | date:'short' }}
+                    </div>
+                </div>
+
+                <button class="copy-btn" (click)="copyUrl(item.url)">
+                    📋 Copiar URL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="empty-state" *ngIf="filteredItems.length === 0">
+        <div class="empty-icon">📭</div>
+        <h3>No hay contenido multimedia</h3>
+        <p *ngIf="searchTerm || filterType !== 'all' || filterCategory !== 'all' || filterPage !== 'all'">
+            No se encontraron elementos con los filtros aplicados.
+        </p>
+        <p *ngIf="!searchTerm && filterType === 'all' && filterCategory === 'all' && filterPage === 'all'">
+            Comienza agregando tu primer contenido multimedia.
+        </p>
+        <button class="add-btn" (click)="openAddForm()" *ngIf="!searchTerm && filterType === 'all' && filterCategory === 'all' && filterPage === 'all'">
+            ➕ Agregar Contenido
+        </button>
+    </div>
+
+    <!-- Modal de Formulario -->
+    <div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>{{ isEditing ? '✏️ Editar Contenido' : '➕ Agregar Contenido' }}</h2>
+                <button class="close-btn" (click)="closeForm()">×</button>
+            </div>
+
+            <form class="multimedia-form" (ngSubmit)="saveItem()">
+                <div class="form-group">
+                    <label for="formTitle">📝 Título *</label>
+                    <input 
+                        type="text" 
+                        id="formTitle"
+                        [(ngModel)]="formTitle"
+                        name="formTitle"
+                        placeholder="Título del contenido"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="formDescription">📄 Descripción</label>
+                    <textarea 
+                        id="formDescription"
+                        [(ngModel)]="formDescription"
+                        name="formDescription"
+                        placeholder="Descripción del contenido"
+                        rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="formType">🎨 Tipo *</label>
+                        <select 
+                            id="formType"
+                            [(ngModel)]="formType"
+                            name="formType"
+                            required>
+                            <option value="image">🖼️ Imagen</option>
+                            <option value="video">🎥 Video</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="formCategory">🏷️ Categoría *</label>
+                        <select 
+                            id="formCategory"
+                            [(ngModel)]="formCategory"
+                            name="formCategory"
+                            required>
+                            <option *ngFor="let cat of categories" [value]="cat.value">
+                                {{ cat.label }}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="formPage">📄 Página de Uso *</label>
+                    <select 
+                        id="formPage"
+                        [(ngModel)]="formPage"
+                        name="formPage"
+                        required>
+                        <option *ngFor="let page of pages" [value]="page.value">
+                            {{ page.label }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="formFile">📁 Archivo {{ isEditing ? '(Opcional - dejar vacío para mantener actual)' : '*' }}</label>
+                    <input 
+                        type="file" 
+                        id="formFile"
+                        (change)="onFileSelected($event)"
+                        [accept]="formType === 'image' ? 'image/*' : 'video/*'">
+                    <small class="form-hint">
+                        {{ formType === 'image' ? 'Formatos: JPG, PNG, GIF, WEBP' : 'Formatos: MP4, WEBM, OGG' }} | 
+                        Máximo: 10MB
+                    </small>
+                    <div class="file-name" *ngIf="formFileName">
+                        📎 {{ formFileName }}
+                    </div>
+                </div>
+
+                <div class="form-preview" *ngIf="formPreview">
+                    <label>Vista Previa</label>
+                    <div class="preview-container">
+                        <img *ngIf="formType === 'image'" [src]="formPreview" [alt]="formTitle">
+                        <video *ngIf="formType === 'video'" [src]="formPreview" controls></video>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" (click)="closeForm()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="save-btn">
+                        {{ isEditing ? '💾 Guardar Cambios' : '➕ Agregar' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer-actions">
+        <button class="back-btn" routerLink="/dashboard">
+            ← Volver al Dashboard
+        </button>
+    </div>
+</div>
+

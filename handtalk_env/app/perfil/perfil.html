@@ -1,0 +1,218 @@
+<div class="perfil-container">
+    <div class="perfil-header">
+        <div class="header-content">
+            <div class="profile-photo-section">
+                <div class="photo-container">
+                    <img 
+                        [src]="profilePhotoPreview || 'https://via.placeholder.com/150?text=Usuario'" 
+                        [alt]="profile?.fullName || 'Usuario'"
+                        class="profile-photo">
+                    <div class="photo-overlay">
+                        <label for="photoInput" class="photo-upload-btn">
+                            📷 Cambiar Foto
+                        </label>
+                        <input 
+                            type="file" 
+                            id="photoInput"
+                            accept="image/*"
+                            (change)="onPhotoSelected($event)"
+                            style="display: none;">
+                    </div>
+                </div>
+                <button class="save-photo-btn" (click)="saveProfilePhoto()" *ngIf="profilePhotoPreview && profilePhotoPreview !== profile?.profilePhoto">
+                    💾 Guardar Foto
+                </button>
+            </div>
+            <div class="header-info">
+                <h1>👤 Perfil de Usuario</h1>
+                <p class="username-display">{{ profile?.fullName || currentUser }}</p>
+                <p class="user-role" *ngIf="isAdmin">👑 Administrador</p>
+                <p class="user-role" *ngIf="!isAdmin">👤 Usuario</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="messages">
+        <div class="error-message" *ngIf="errorMessage">
+            ⚠️ {{ errorMessage }}
+        </div>
+        <div class="success-message" *ngIf="successMessage">
+            ✅ {{ successMessage }}
+        </div>
+    </div>
+
+    <div class="profile-content">
+        <!-- Datos Personales -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2>📝 Datos Personales</h2>
+            </div>
+            <form class="profile-form" (ngSubmit)="savePersonalData()">
+                <div class="form-group">
+                    <label for="fullName">👤 Nombre Completo *</label>
+                    <input 
+                        type="text" 
+                        id="fullName"
+                        [(ngModel)]="formFullName"
+                        name="fullName"
+                        placeholder="Ingresa tu nombre completo"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">📧 Correo Electrónico *</label>
+                    <input 
+                        type="email" 
+                        id="email"
+                        [(ngModel)]="formEmail"
+                        name="email"
+                        placeholder="tu@email.com"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="educationalLevel">🎓 Nivel Educativo</label>
+                    <select 
+                        id="educationalLevel"
+                        [(ngModel)]="formEducationalLevel"
+                        name="educationalLevel">
+                        <option *ngFor="let level of educationalLevels" [value]="level.value">
+                            {{ level.label }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>🎯 Preferencias de Aprendizaje</label>
+                    <div class="preferences-grid">
+                        <label 
+                            class="preference-item"
+                            *ngFor="let pref of learningPreferenceOptions"
+                            [class.selected]="isPreferenceSelected(pref.value)">
+                            <input 
+                                type="checkbox"
+                                [checked]="isPreferenceSelected(pref.value)"
+                                (change)="togglePreference(pref.value)">
+                            <span class="pref-icon">{{ pref.icon }}</span>
+                            <span class="pref-label">{{ pref.label }}</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="save-btn">
+                    💾 Guardar Cambios
+                </button>
+            </form>
+        </div>
+
+        <!-- Enlace al Panel de Progreso -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2>📈 Panel de Progreso</h2>
+            </div>
+            <div class="progress-link-section">
+                <p>Visualiza tu progreso detallado, estadísticas, logros y rutas de aprendizaje personalizadas.</p>
+                <a routerLink="/progreso" class="progress-link-btn">
+                    📊 Ver Panel de Progreso Completo
+                </a>
+            </div>
+        </div>
+
+        <!-- Configuraciones -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2>⚙️ Configuraciones</h2>
+            </div>
+            <form class="settings-form" (ngSubmit)="saveSettings()">
+                <div class="settings-group">
+                    <h3>🔔 Notificaciones</h3>
+                    <div class="toggle-group">
+                        <label class="toggle-item">
+                            <input 
+                                type="checkbox"
+                                [(ngModel)]="notifications.email"
+                                name="notifications.email">
+                            <span class="toggle-label">📧 Notificaciones por Email</span>
+                        </label>
+
+                        <label class="toggle-item">
+                            <input 
+                                type="checkbox"
+                                [(ngModel)]="notifications.push"
+                                name="notifications.push">
+                            <span class="toggle-label">🔔 Notificaciones Push</span>
+                        </label>
+
+                        <label class="toggle-item">
+                            <input 
+                                type="checkbox"
+                                [(ngModel)]="notifications.lessons"
+                                name="notifications.lessons">
+                            <span class="toggle-label">📚 Notificaciones de Lecciones</span>
+                        </label>
+
+                        <label class="toggle-item">
+                            <input 
+                                type="checkbox"
+                                [(ngModel)]="notifications.achievements"
+                                name="notifications.achievements">
+                            <span class="toggle-label">🏆 Notificaciones de Logros</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>🌐 Idioma</h3>
+                    <select 
+                        [(ngModel)]="language"
+                        name="language"
+                        class="language-select">
+                        <option *ngFor="let lang of languages" [value]="lang.value">
+                            {{ lang.flag }} {{ lang.label }}
+                        </option>
+                    </select>
+                </div>
+
+                <button type="submit" class="save-btn">
+                    💾 Guardar Configuraciones
+                </button>
+            </form>
+        </div>
+
+        <!-- Accesos Rápidos -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2>🔗 Accesos Rápidos</h2>
+            </div>
+            <div class="quick-links">
+                <a routerLink="/configuracion" class="quick-link">
+                    <span class="link-icon">⚙️</span>
+                    <span class="link-text">Configuración de Accesibilidad</span>
+                </a>
+                <a routerLink="/seguridad" class="quick-link">
+                    <span class="link-icon">🔒</span>
+                    <span class="link-text">Seguridad y Privacidad</span>
+                </a>
+                <a routerLink="/ayuda" class="quick-link">
+                    <span class="link-icon">🆘</span>
+                    <span class="link-text">Centro de Ayuda</span>
+                </a>
+                <a routerLink="/estadisticas" class="quick-link">
+                    <span class="link-icon">📊</span>
+                    <span class="link-text">Estadísticas Globales</span>
+                </a>
+                <a routerLink="/multimedia" class="quick-link" *ngIf="isAdmin">
+                    <span class="link-icon">📸</span>
+                    <span class="link-text">Gestión de Multimedia</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-actions">
+        <button class="back-btn" routerLink="/modulos/letra">
+            ← Volver a Módulos
+        </button>
+    </div>
+</div>
+
