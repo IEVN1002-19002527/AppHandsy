@@ -10,24 +10,24 @@
           "style": "css"
         }
       },
-      "root": "handtalk_env/app",
-      "sourceRoot": "handtalk_env/app",
+      "root": "src/app",
+      "sourceRoot": "src/app",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
             "outputPath": "dist/handtalk-app",
-            "index": "handtalk_env/app/index.html",
-            "browser": "handtalk_env/app/main.ts",
+            "index": "src/app/index.html",
+            "browser": "src/app/main.ts",
             "polyfills": [],
             "tsConfig": "tsconfig.json",
             "assets": [
-              "handtalk_env/app/favicon.ico",
-              "handtalk_env/app/assets"
+              "src/app/favicon.ico",
+              "src/app/assets"
             ],
             "styles": [
-              "handtalk_env/app/app.css"
+              "src/app/app.css"
             ],
             "scripts": []
           },
@@ -73,7 +73,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "outputPath": "handtalk_env/app/i18n"
+            "outputPath": "src/app/i18n"
           }
         },
         "test": {
@@ -82,11 +82,11 @@
             "polyfills": [],
             "tsConfig": "tsconfig.json",
             "assets": [
-              "handtalk_env/app/favicon.ico",
-              "handtalk_env/app/assets"
+              "src/app/favicon.ico",
+              "src/app/assets"
             ],
             "styles": [
-              "handtalk_env/app/app.css"
+              "src/app/app.css"
             ],
             "scripts": []
           }

@@ -23,11 +23,11 @@
     ],
     "baseUrl": "./",
     "paths": {
-      "@/*": ["handtalk_env/app/*"]
+      "@/*": ["src/app/*"]
     }
   },
   "include": [
-    "handtalk_env/app/**/*.ts"
+    "src/app/**/*.ts"
   ],
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
