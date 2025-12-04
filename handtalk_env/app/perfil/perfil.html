@@ -15,7 +15,7 @@
                             type="file" 
                             id="photoInput"
                             accept="image/*"
-                            (change)="onPhotoSelected($event)"
+                            #photoInput
                             style="display: none;">
                     </div>
                 </div>
@@ -92,7 +92,8 @@
                             <input 
                                 type="checkbox"
                                 [checked]="isPreferenceSelected(pref.value)"
-                                (change)="togglePreference(pref.value)">
+                                [attr.data-preference]="pref.value"
+                                #prefCheckbox>
                             <span class="pref-icon">{{ pref.icon }}</span>
                             <span class="pref-label">{{ pref.label }}</span>
                         </label>
@@ -115,6 +116,7 @@
                 <a routerLink="/progreso" class="progress-link-btn">
                     📊 Ver Panel de Progreso Completo
                 </a>
+                <img [src]="getImagePath('Acierto.jpg')" alt="Día Lunes"><div class="letra-texto"></div>
             </div>
         </div>
 

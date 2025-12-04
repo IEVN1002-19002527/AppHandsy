@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, Inject, ViewChild, ElementRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../auth.service';
@@ -22,6 +22,7 @@ export class DiaComponent implements OnInit, AfterViewInit, OnDestroy {
   isCompleted: boolean = false;
   isRecording: boolean = false;
   
+  @ViewChild('videoImg', { static: false }) videoImg!: ElementRef<HTMLImageElement>;
   private updateInterval: any;
   
   constructor(
@@ -43,6 +44,11 @@ export class DiaComponent implements OnInit, AfterViewInit, OnDestroy {
     console.log('DiaComponent - DOM listo');
     this.updateInfo();
     this.updateInterval = setInterval(() => this.updateInfo(), 300);
+    
+    // Agregar listener para el evento de error de la imagen
+    if (this.videoImg?.nativeElement) {
+      this.videoImg.nativeElement.addEventListener('error', (event) => this.onImageError(event));
+    }
   }
   
   ngOnDestroy() {
@@ -140,6 +146,12 @@ export class DiaComponent implements OnInit, AfterViewInit, OnDestroy {
       'reset_day_practice': `${this.flaskUrl}/reset_day_practice`
     };
     return routes[endpoint] || `${this.flaskUrl}/${endpoint}`;
+  }
+  
+  getImagePath(filename: string): string {
+    // Usar ruta desde la carpeta assets que Angular puede servir
+    // Angular sirve archivos desde /assets/ por defecto
+    return `/assets/diasimg/${filename}`;
   }
 }
 

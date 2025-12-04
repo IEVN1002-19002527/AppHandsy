@@ -109,6 +109,16 @@
 .info-icon {
     font-size: 3rem;
     margin-bottom: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.info-image {
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+    border-radius: 8px;
 }
 
 .info-card h3 {

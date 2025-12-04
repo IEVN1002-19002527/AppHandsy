@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, ElementRef, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -25,7 +25,7 @@ interface MultimediaItem {
   templateUrl: './multimedia.html',
   styleUrl: './multimedia.css'
 })
-export class MultimediaComponent implements OnInit {
+export class MultimediaComponent implements OnInit, AfterViewInit {
   private readonly STORAGE_KEY = 'handtalk_multimedia';
   
   items: MultimediaItem[] = [];
@@ -33,6 +33,8 @@ export class MultimediaComponent implements OnInit {
   currentUser: string | null = null;
   errorMessage: string = '';
   successMessage: string = '';
+
+  @ViewChild('fileInput', { static: false }) fileInput!: ElementRef<HTMLInputElement>;
 
   // Formulario
   showForm: boolean = false;
@@ -92,6 +94,50 @@ export class MultimediaComponent implements OnInit {
 
     this.currentUser = this.authService.getUsername();
     this.loadItems();
+  }
+
+  ngAfterViewInit(): void {
+    // Agregar event listeners a los elementos de filtro
+    setTimeout(() => {
+      // Input de búsqueda
+      const searchInput = document.getElementById('searchInput') as HTMLInputElement;
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          this.onFilterChange();
+        });
+      }
+
+      // Select de tipo
+      const filterType = document.getElementById('filterType') as HTMLSelectElement;
+      if (filterType) {
+        filterType.addEventListener('change', () => {
+          this.onFilterChange();
+        });
+      }
+
+      // Select de categoría
+      const filterCategory = document.getElementById('filterCategory') as HTMLSelectElement;
+      if (filterCategory) {
+        filterCategory.addEventListener('change', () => {
+          this.onFilterChange();
+        });
+      }
+
+      // Select de página
+      const filterPage = document.getElementById('filterPage') as HTMLSelectElement;
+      if (filterPage) {
+        filterPage.addEventListener('change', () => {
+          this.onFilterChange();
+        });
+      }
+
+      // Input de archivo
+      if (this.fileInput?.nativeElement) {
+        this.fileInput.nativeElement.addEventListener('change', (event) => {
+          this.onFileSelected(event);
+        });
+      }
+    }, 0);
   }
 
   loadItems(): void {

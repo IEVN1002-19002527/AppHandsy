@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, ElementRef, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -12,7 +12,7 @@ import { ProfileService, UserProfile } from '../profile.service';
   templateUrl: './perfil.html',
   styleUrl: './perfil.css'
 })
-export class PerfilComponent implements OnInit {
+export class PerfilComponent implements OnInit, AfterViewInit {
   currentUser: string | null = null;
   isAdmin: boolean = false;
   profile: UserProfile | null = null;
@@ -69,6 +69,8 @@ export class PerfilComponent implements OnInit {
     { id: 'perfectionist', name: 'Perfeccionista', icon: '⭐', description: 'Obtén 100% en 5 lecciones' }
   ];
 
+  @ViewChild('photoInput', { static: false }) photoInput!: ElementRef<HTMLInputElement>;
+
   constructor(
     @Inject(AuthService) private authService: AuthService,
     @Inject(ProfileService) private profileService: ProfileService
@@ -114,6 +116,26 @@ export class PerfilComponent implements OnInit {
         }
       });
     }
+  }
+
+  ngAfterViewInit(): void {
+    if (this.photoInput?.nativeElement) {
+      this.photoInput.nativeElement.addEventListener('change', (event) => this.onPhotoSelected(event));
+    }
+    
+    // Agregar event listeners a los checkboxes de preferencias
+    setTimeout(() => {
+      const checkboxes = document.querySelectorAll('input[type="checkbox"][data-preference]');
+      checkboxes.forEach((checkbox) => {
+        checkbox.addEventListener('change', (event) => {
+          const target = event.target as HTMLInputElement;
+          const preference = target.getAttribute('data-preference');
+          if (preference) {
+            this.togglePreference(preference);
+          }
+        });
+      });
+    }, 0);
   }
 
   loadProfileData(): void {
@@ -249,6 +271,11 @@ export class PerfilComponent implements OnInit {
   clearMessages(): void {
     this.errorMessage = '';
     this.successMessage = '';
+  }
+
+  getImagePath(filename: string): string {
+    // Usar ruta desde la carpeta assets/img que Angular puede servir
+    return `/assets/img/${filename}`;
   }
 }
 

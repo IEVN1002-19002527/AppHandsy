@@ -30,7 +30,7 @@
         position: relative;
     }
     
-    .video-container img {
+    .video-container > img {
         width: 100%;
         max-width: 640px;
         height: auto;
@@ -42,8 +42,44 @@
         transition: transform 0.3s ease;
     }
     
-    .video-container img:hover {
+    .video-container > img:hover {
         transform: scale(1.02);
+    }
+    
+    .tabla-letras {
+        width: 100%;
+        margin-top: 30px;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    
+    .tabla-letras td {
+        padding: 15px;
+        text-align: center;
+        vertical-align: middle;
+        border: 1px solid #e9ecef;
+        position: relative;
+    }
+    
+    .tabla-letras img {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto 8px;
+        border-radius: 8px;
+        background: #f8f9fa;
+        padding: 5px;
+    }
+    
+    .tabla-letras .letra-texto {
+        font-size: 18px;
+        font-weight: 700;
+        color: #495057;
+        margin-top: 5px;
     }
     
     .video-status {
@@ -252,10 +288,47 @@
     <div class="video-container">
         <img [src]="videoFeedUrl" 
              alt="Video stream de la cámara"
-             (error)="onImageError($event)"/>
+             #videoImg/>
         <div class="video-status">
             📹 Conectando cámara...
         </div>
+        <table class="tabla-letras">
+            <tr>
+              <td><img [src]="getImagePath('A.png')" alt="Letra A"><div class="letra-texto">A</div></td>
+              <td><img [src]="getImagePath('B.jpg')" alt="Letra B"><div class="letra-texto">B</div></td>
+              <td><img [src]="getImagePath('C.jpg')" alt="Letra C"><div class="letra-texto">C</div></td>
+              <td><img [src]="getImagePath('D.png')" alt="Letra D"><div class="letra-texto">D</div></td>
+            </tr>
+            <tr>
+              <td><img [src]="getImagePath('E.jpg')" alt="Letra E"><div class="letra-texto">E</div></td>
+              <td><img [src]="getImagePath('F.jpg')" alt="Letra F"><div class="letra-texto">F</div></td>
+              <td><img [src]="getImagePath('G.png')" alt="Letra G"><div class="letra-texto">G</div></td>
+              <td><img [src]="getImagePath('H.png')" alt="Letra H"><div class="letra-texto">H</div></td>
+            </tr>
+            <tr>
+              <td><img [src]="getImagePath('I.jpg')" alt="Letra I"><div class="letra-texto">I</div></td>
+              <td><img [src]="getImagePath('K.jpg')" alt="Letra K"><div class="letra-texto">K</div></td>
+              <td><img [src]="getImagePath('L.jpg')" alt="Letra L"><div class="letra-texto">L</div></td>
+              <td><img [src]="getImagePath('M.jpg')" alt="Letra M"><div class="letra-texto">M</div></td>
+            </tr>
+            <tr>
+              <td><img [src]="getImagePath('N.jpg')" alt="Letra N"><div class="letra-texto">N</div></td>
+              <td><img [src]="getImagePath('O.jpg')" alt="Letra O"><div class="letra-texto">O</div></td>
+              <td><img [src]="getImagePath('P.jpg')" alt="Letra P"><div class="letra-texto">P</div></td>
+              <td><img [src]="getImagePath('Q.jpg')" alt="Letra Q"><div class="letra-texto">Q</div></td>
+            </tr>
+            <tr>
+              <td><img [src]="getImagePath('R.jpg')" alt="Letra R"><div class="letra-texto">R</div></td>
+              <td><img [src]="getImagePath('S.jpg')" alt="Letra S"><div class="letra-texto">S</div></td>
+              <td><img [src]="getImagePath('T.png')" alt="Letra T"><div class="letra-texto">T</div></td>
+              <td><img [src]="getImagePath('U.jpg')" alt="Letra U"><div class="letra-texto">U</div></td>
+            </tr>
+            <tr>
+              <td><img [src]="getImagePath('W.jpg')" alt="Letra W"><div class="letra-texto">W</div></td>
+              <td><img [src]="getImagePath('X.jpg')" alt="Letra X"><div class="letra-texto">X</div></td>
+              <td><img [src]="getImagePath('Y.jpg')" alt="Letra Y"><div class="letra-texto">Y</div></td>
+            </tr>
+          </table>
     </div>
     
     <div class="info-panel">

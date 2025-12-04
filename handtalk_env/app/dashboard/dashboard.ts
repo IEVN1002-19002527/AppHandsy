@@ -204,15 +204,22 @@ export class DashboardComponent implements OnInit {
     }
 
     if (confirm(`¿Estás seguro de que deseas eliminar al usuario "${username}"?`)) {
-      const success = this.authService.deleteUser(username);
-      if (success) {
-        this.successMessage = `Usuario "${username}" eliminado exitosamente`;
-        this.loadUsers();
-        setTimeout(() => this.successMessage = '', 3000);
-      } else {
-        this.errorMessage = 'Error al eliminar el usuario';
-        setTimeout(() => this.errorMessage = '', 3000);
-      }
+      this.authService.deleteUser(username).subscribe({
+        next: (success) => {
+          if (success) {
+            this.successMessage = `Usuario "${username}" eliminado exitosamente`;
+            this.loadUsers();
+            setTimeout(() => this.successMessage = '', 3000);
+          } else {
+            this.errorMessage = 'Error al eliminar el usuario. Verifica que el usuario exista y que tengas permisos.';
+            setTimeout(() => this.errorMessage = '', 3000);
+          }
+        },
+        error: () => {
+          this.errorMessage = 'Error de conexión al eliminar el usuario. Verifica que el servidor esté ejecutándose.';
+          setTimeout(() => this.errorMessage = '', 3000);
+        }
+      });
     }
   }
 

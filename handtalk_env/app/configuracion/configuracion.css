@@ -14,13 +14,36 @@
 }
 
 .config-header {
-    text-align: center;
     margin-bottom: 40px;
     padding: 30px;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     border-radius: 20px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.2);
     color: white;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.header-image {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.header-text {
+    text-align: center;
+    flex: 1;
+    min-width: 250px;
 }
 
 .config-header h1 {

@@ -4,7 +4,7 @@ CONFIGURACIÓN DEL MODELO:
 - Para reentrenar el modelo con imágenes de tu cámara, ejecuta: python train_camera_model.py
 - El modelo reentrenado se guarda en: model/gesture_model_camera.h5
 """
-from flask import Flask, render_template, Response, request, jsonify
+from flask import Flask, render_template, Response, request, jsonify, send_from_directory
 from flask_cors import CORS
 import cv2
 import mediapipe as mp
@@ -1408,6 +1408,12 @@ def letras():
     global mode
     mode = 'letters'  # Establecer modo de letras
     return render_template('letras.html')
+
+@app.route('/modulos/letra/letrasimg/<path:filename>')
+def serve_letter_image(filename):
+    """Servir imágenes de letras desde la carpeta letrasimg"""
+    letrasimg_path = os.path.join(os.path.dirname(__file__), 'modulos', 'letra', 'letrasimg')
+    return send_from_directory(letrasimg_path, filename)
 
 @app.route('/set_mode', methods=['POST'])
 def set_mode():

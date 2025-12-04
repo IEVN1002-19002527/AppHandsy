@@ -79,5 +79,10 @@ export class RegistroComponent implements OnInit {
       }
     });
   }
+  
+  getVideoPath(filename: string): string {
+    // Usar ruta desde la carpeta assets que Angular puede servir
+    return `/assets/img/${filename}`;
+  }
 }
 

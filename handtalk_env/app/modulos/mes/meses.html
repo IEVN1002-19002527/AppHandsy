@@ -30,7 +30,7 @@
         position: relative;
     }
     
-    .video-container img {
+    .video-container > img {
         width: 100%;
         max-width: 640px;
         height: auto;
@@ -42,8 +42,44 @@
         transition: transform 0.3s ease;
     }
     
-    .video-container img:hover {
+    .video-container > img:hover {
         transform: scale(1.02);
+    }
+    
+    .tabla-letras {
+        width: 100%;
+        margin-top: 30px;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    
+    .tabla-letras td {
+        padding: 15px;
+        text-align: center;
+        vertical-align: middle;
+        border: 1px solid #e9ecef;
+        position: relative;
+    }
+    
+    .tabla-letras img {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto 8px;
+        border-radius: 8px;
+        background: #f8f9fa;
+        padding: 5px;
+    }
+    
+    .tabla-letras .letra-texto {
+        font-size: 18px;
+        font-weight: 700;
+        color: #495057;
+        margin-top: 5px;
     }
     
     .video-status {
@@ -274,10 +310,18 @@
     <div class="video-container">
         <img [src]="videoFeedUrl" 
              alt="Video stream de la cámara"
-             (error)="onImageError($event)"/>
+             #videoImg/>
         <div class="video-status">
             📹 Conectando cámara...
         </div>
+        <table class="tabla-letras">
+            <tr>
+              <td><img [src]="getImagePath('Enero.jpg')" alt="Mes Enero"><div class="letra-texto">Enero</div></td>
+              <td><img [src]="getImagePath('Febrero.jpg')" alt="Mes Febrero"><div class="letra-texto">Febrero</div></td>
+              <td><img [src]="getImagePath('Marzo.jpg')" alt="Mes Marzo"><div class="letra-texto">Marzo</div></td>
+              <td><img [src]="getImagePath('Abril.jpg')" alt="Mes Abril"><div class="letra-texto">Abril</div></td>
+            </tr>
+          </table>
     </div>
     
     <div class="info-panel">

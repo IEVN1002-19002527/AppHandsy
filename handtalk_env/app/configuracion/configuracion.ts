@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -12,7 +12,7 @@ import { Subscription } from 'rxjs';
   templateUrl: './configuracion.html',
   styleUrl: './configuracion.css'
 })
-export class ConfiguracionComponent implements OnInit, OnDestroy {
+export class ConfiguracionComponent implements OnInit, OnDestroy, AfterViewInit {
   settings: AccessibilitySettings = {
     fontSize: 'normal',
     theme: 'light',
@@ -32,6 +32,35 @@ export class ConfiguracionComponent implements OnInit, OnDestroy {
     this.subscription = this.accessibilityService.settings$.subscribe(settings => {
       this.settings = { ...settings };
     });
+  }
+
+  ngAfterViewInit(): void {
+    // Agregar event listeners a los inputs con data-action
+    setTimeout(() => {
+      // Radio buttons de fontSize
+      const fontSizeInputs = document.querySelectorAll('input[name="fontSize"][data-action="fontSize"]');
+      fontSizeInputs.forEach((input) => {
+        input.addEventListener('change', () => {
+          this.onFontSizeChange();
+        });
+      });
+
+      // Radio buttons de theme
+      const themeInputs = document.querySelectorAll('input[name="theme"][data-action="theme"]');
+      themeInputs.forEach((input) => {
+        input.addEventListener('change', () => {
+          this.onThemeChange();
+        });
+      });
+
+      // Checkbox de highContrast
+      const highContrastInput = document.querySelector('input[type="checkbox"][data-action="highContrast"]');
+      if (highContrastInput) {
+        highContrastInput.addEventListener('change', () => {
+          this.onHighContrastChange();
+        });
+      }
+    }, 0);
   }
 
   ngOnDestroy(): void {
@@ -84,5 +113,10 @@ export class ConfiguracionComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.successMessage = '';
     }, 3000);
+  }
+
+  getImagePath(filename: string): string {
+    // Usar ruta desde la carpeta assets/img que Angular puede servir
+    return `/assets/img/${filename}`;
   }
 }

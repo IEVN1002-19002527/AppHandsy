@@ -18,7 +18,7 @@
         <div class="filters-grid">
             <div class="filter-group">
                 <label>Tipo</label>
-                <select [(ngModel)]="filterType" (change)="onFilterChange()">
+                <select [(ngModel)]="filterType" id="filterType">
                     <option value="all">Todos</option>
                     <option value="image">Imágenes</option>
                     <option value="video">Videos</option>
@@ -27,7 +27,7 @@
 
             <div class="filter-group">
                 <label>Categoría</label>
-                <select [(ngModel)]="filterCategory" (change)="onFilterChange()">
+                <select [(ngModel)]="filterCategory" id="filterCategory">
                     <option value="all">Todas</option>
                     <option *ngFor="let cat of categories" [value]="cat.value">{{ cat.label }}</option>
                 </select>
@@ -35,7 +35,7 @@
 
             <div class="filter-group">
                 <label>Página</label>
-                <select [(ngModel)]="filterPage" (change)="onFilterChange()">
+                <select [(ngModel)]="filterPage" id="filterPage">
                     <option value="all">Todas</option>
                     <option *ngFor="let page of pages" [value]="page.value">{{ page.label }}</option>
                 </select>
@@ -46,7 +46,7 @@
                 <input 
                     type="text" 
                     [(ngModel)]="searchTerm"
-                    (input)="onFilterChange()"
+                    id="searchInput"
                     placeholder="Buscar por título, descripción...">
             </div>
         </div>
@@ -202,7 +202,7 @@
                     <input 
                         type="file" 
                         id="formFile"
-                        (change)="onFileSelected($event)"
+                        #fileInput
                         [accept]="formType === 'image' ? 'image/*' : 'video/*'">
                     <small class="form-hint">
                         {{ formType === 'image' ? 'Formatos: JPG, PNG, GIF, WEBP' : 'Formatos: MP4, WEBM, OGG' }} | 

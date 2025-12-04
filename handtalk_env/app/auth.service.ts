@@ -202,7 +202,12 @@ export class AuthService {
       return of(false); // No se puede eliminar al admin por defecto
     }
     
-    // Esta funcionalidad se puede implementar en el backend si es necesaria
-    return of(false); // Por ahora retornar false, se puede implementar después
+    return this.http.post<any>(`${this.API_URL}/auth.php`, {
+      action: 'deleteUser',
+      username: username
+    }).pipe(
+      map(response => response.success || false),
+      catchError(() => of(false))
+    );
   }
 }

@@ -133,5 +133,10 @@ export class AyudaComponent implements OnInit {
     const urgencia = this.nivelesUrgencia.find(u => u.value === value);
     return urgencia ? urgencia.label : value;
   }
+
+  getImagePath(filename: string): string {
+    // Usar ruta desde la carpeta assets/img que Angular puede servir
+    return `/assets/img/${filename}`;
+  }
 }
 

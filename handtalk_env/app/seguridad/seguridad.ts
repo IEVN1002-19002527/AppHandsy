@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, ElementRef, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -11,7 +11,7 @@ import { AuthService } from '../auth.service';
   templateUrl: './seguridad.html',
   styleUrl: './seguridad.css'
 })
-export class SeguridadComponent implements OnInit {
+export class SeguridadComponent implements OnInit, AfterViewInit {
   isAdmin: boolean = false;
   currentUser: string | null = null;
   successMessage: string = '';
@@ -20,6 +20,8 @@ export class SeguridadComponent implements OnInit {
   // Backup/Restore
   backupFileName: string = '';
 
+  @ViewChild('backupFileInput', { static: false }) backupFileInput!: ElementRef<HTMLInputElement>;
+
   constructor(
     @Inject(AuthService) private authService: AuthService
   ) {}
@@ -27,6 +29,14 @@ export class SeguridadComponent implements OnInit {
   ngOnInit(): void {
     this.isAdmin = this.authService.isAdmin();
     this.currentUser = this.authService.getUsername();
+  }
+
+  ngAfterViewInit(): void {
+    if (this.backupFileInput?.nativeElement) {
+      this.backupFileInput.nativeElement.addEventListener('change', (event) => {
+        this.onFileSelected(event);
+      });
+    }
   }
 
   createBackup(): void {

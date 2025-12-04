@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, Inject, ViewChild, ElementRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../auth.service';
@@ -22,6 +22,7 @@ export class LetraComponent implements OnInit, AfterViewInit, OnDestroy {
   letterDetected: boolean = false;
   isCompleted: boolean = false;
   
+  @ViewChild('videoImg', { static: false }) videoImg!: ElementRef<HTMLImageElement>;
   private updateInterval: any;
   
   constructor(
@@ -44,6 +45,11 @@ export class LetraComponent implements OnInit, AfterViewInit, OnDestroy {
     this.updateInfo();
     // Actualizar cada 300 ms
     this.updateInterval = setInterval(() => this.updateInfo(), 300);
+    
+    // Agregar listener para el evento de error de la imagen
+    if (this.videoImg?.nativeElement) {
+      this.videoImg.nativeElement.addEventListener('error', (event) => this.onImageError(event));
+    }
   }
   
   ngOnDestroy() {
@@ -139,5 +145,11 @@ export class LetraComponent implements OnInit, AfterViewInit, OnDestroy {
       'video_feed': `${this.flaskUrl}/video_feed`
     };
     return routes[endpoint] || `${this.flaskUrl}/${endpoint}`;
+  }
+  
+  getImagePath(filename: string): string {
+    // Usar ruta desde la carpeta assets que Angular puede servir
+    // Angular sirve archivos desde /assets/ por defecto
+    return `/assets/letrasimg/${filename}`;
   }
 }
