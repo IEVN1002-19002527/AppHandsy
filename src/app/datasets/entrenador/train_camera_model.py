@@ -2,6 +2,138 @@
 Script para reentrenar el modelo con las imágenes capturadas de la cámara.
 """
 import os
+import sys
+
+# Verificar dependencias antes de importar
+def check_dependencies():
+    """Verificar que todas las dependencias estén instaladas correctamente"""
+    missing_deps = []
+    errors = []
+    
+    # Verificar OpenCV
+    try:
+        import cv2
+    except ImportError:
+        missing_deps.append("opencv-python")
+    
+    # Verificar NumPy
+    try:
+        import numpy as np
+    except ImportError:
+        missing_deps.append("numpy")
+    
+    # Verificar scikit-learn
+    try:
+        import sklearn
+    except ImportError:
+        missing_deps.append("scikit-learn")
+    
+    # Verificar pandas
+    try:
+        import pandas as pd
+    except ImportError:
+        missing_deps.append("pandas")
+    
+    # Verificar TensorFlow (más detallado)
+    try:
+        import tensorflow as tf
+        # Verificar que TensorFlow esté funcionando correctamente
+        try:
+            _ = tf.__version__
+        except Exception as e:
+            errors.append(f"TensorFlow está instalado pero no funciona correctamente: {e}")
+    except ImportError as e:
+        missing_deps.append("tensorflow")
+        errors.append(f"Error al importar TensorFlow: {e}")
+    except ModuleNotFoundError as e:
+        if "tensorflow.python" in str(e):
+            # Detectar si es problema de rutas largas en Windows
+            is_windows = sys.platform.startswith('win')
+            long_path_error_msg = ""
+            
+            if is_windows:
+                long_path_error_msg = (
+                    "\n  ⚠️  PROBLEMA ESPECÍFICO DE WINDOWS - RUTAS LARGAS:\n"
+                    "  Si recibiste un error 'No such file or directory' con rutas muy largas,\n"
+                    "  esto se debe a que Windows no tiene habilitado el soporte para rutas largas.\n\n"
+                    "  SOLUCIONES (en orden de preferencia):\n\n"
+                    "  OPCIÓN 1 - Habilitar rutas largas en Windows (Recomendado):\n"
+                    "  1. Abre PowerShell como Administrador\n"
+                    "  2. Ejecuta este comando:\n"
+                    "     New-ItemProperty -Path \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\" -Name \"LongPathsEnabled\" -Value 1 -PropertyType DWORD -Force\n"
+                    "  3. Reinicia tu computadora\n"
+                    "  4. Intenta instalar TensorFlow nuevamente:\n"
+                    "     pip install tensorflow\n\n"
+                    "  OPCIÓN 2 - Usar entorno virtual en ubicación corta:\n"
+                    "  1. Crea un entorno virtual en una ruta corta (ej: C:\\venv):\n"
+                    "     python -m venv C:\\venv\n"
+                    "  2. Actívalo:\n"
+                    "     C:\\venv\\Scripts\\activate\n"
+                    "  3. Instala TensorFlow:\n"
+                    "     pip install tensorflow\n\n"
+                    "  OPCIÓN 3 - Instalar TensorFlow con pip usando --no-cache-dir:\n"
+                    "  pip install --no-cache-dir tensorflow\n\n"
+                )
+            
+            errors.append(
+                "TensorFlow está instalado de forma corrupta o incompleta.\n"
+                "  Esto generalmente ocurre cuando:\n"
+                "  - La instalación de TensorFlow se interrumpió\n"
+                "  - Hay conflictos entre versiones de Python\n"
+                "  - Hay archivos corruptos en la instalación\n"
+                + long_path_error_msg +
+                "  SOLUCIÓN GENERAL:\n"
+                "  1. Desinstalar TensorFlow:\n"
+                "     pip uninstall tensorflow\n"
+                "  2. Limpiar la caché de pip:\n"
+                "     pip cache purge\n"
+                "  3. Reinstalar TensorFlow:\n"
+                "     pip install tensorflow\n\n"
+                "  Si el problema persiste, intenta:\n"
+                "  - Usar un entorno virtual limpio\n"
+                "  - Verificar que Python sea compatible (3.8-3.11)\n"
+                "  - Reinstalar Python si es necesario"
+            )
+        else:
+            missing_deps.append("tensorflow")
+            errors.append(f"Error al importar TensorFlow: {e}")
+    except Exception as e:
+        errors.append(f"Error inesperado al verificar TensorFlow: {e}")
+    
+    # Mostrar errores si los hay
+    if missing_deps or errors:
+        print("="*60)
+        print("❌ ERROR: DEPENDENCIAS FALTANTES O CORRUPTAS")
+        print("="*60)
+        
+        if missing_deps:
+            print("\n📦 Paquetes faltantes:")
+            for dep in missing_deps:
+                print(f"  - {dep}")
+            print("\n💡 Para instalar las dependencias faltantes, ejecuta:")
+            print(f"   pip install {' '.join(missing_deps)}")
+            
+            # Si TensorFlow está en las dependencias faltantes y es Windows, sugerir script auxiliar
+            if "tensorflow" in missing_deps and sys.platform.startswith('win'):
+                script_path = os.path.join(os.path.dirname(__file__), "install_tensorflow_windows.py")
+                if os.path.exists(script_path):
+                    print(f"\n💡 También puedes usar el script auxiliar de instalación:")
+                    print(f"   python {script_path}")
+        
+        if errors:
+            print("\n⚠️  Errores detectados:")
+            for error in errors:
+                print(f"\n{error}")
+        
+        print("\n" + "="*60)
+        sys.exit(1)
+    
+    return True
+
+# Verificar dependencias antes de continuar
+check_dependencies()
+
+# Ahora importar las dependencias (ya verificadas)
 import cv2
 import numpy as np
 import tensorflow as tf
@@ -13,11 +145,39 @@ from sklearn.preprocessing import LabelEncoder
 import pandas as pd
 
 # Configuración
-DATA_DIR = "collected_data"
 MODEL_DIR = "model"
 MODEL_PATH = os.path.join(MODEL_DIR, "gesture_model_camera.h5")
 CLASS_NAMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'K', 'L', 'M', 
                'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y']
+
+def find_data_directory():
+    """Buscar el directorio de datos en ubicaciones comunes"""
+    # Obtener el directorio del script
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    
+    # Ubicaciones posibles donde buscar collected_data
+    possible_locations = [
+        "collected_data",  # Relativo al directorio actual
+        os.path.join(script_dir, "collected_data"),  # En el mismo directorio que el script
+        os.path.join(script_dir, "..", "colecciones", "collected_data"),  # En colecciones/
+        os.path.join(script_dir, "..", "..", "colecciones", "collected_data"),  # Nivel superior
+        os.path.join(script_dir, "..", "collected_data"),  # Un nivel arriba
+    ]
+    
+    # Buscar el directorio que existe y contiene al menos una clase
+    for location in possible_locations:
+        abs_path = os.path.abspath(location)
+        if os.path.exists(abs_path):
+            # Verificar que contiene al menos una carpeta de clase
+            for class_name in CLASS_NAMES:
+                class_dir = os.path.join(abs_path, class_name)
+                if os.path.exists(class_dir):
+                    # Verificar que tiene imágenes
+                    image_files = [f for f in os.listdir(class_dir) if f.endswith('.png')]
+                    if len(image_files) > 0:
+                        return abs_path
+    
+    return None
 
 def load_images_from_directory(data_dir):
     """Cargar imágenes desde los directorios de clases"""
@@ -315,11 +475,25 @@ def main():
     print("REENTRENAMIENTO DEL MODELO CON IMÁGENES DE CÁMARA")
     print("="*60)
     
-    # Verificar que existen datos
-    if not os.path.exists(DATA_DIR):
-        print(f"\n❌ ERROR: No se encuentra el directorio de datos: {DATA_DIR}")
-        print("   Ejecuta primero 'collect_training_data.py' para capturar imágenes.")
+    # Buscar el directorio de datos
+    DATA_DIR = find_data_directory()
+    
+    if DATA_DIR is None:
+        print("\n❌ ERROR: No se encuentra el directorio de datos 'collected_data'")
+        print("\nUbicaciones donde se buscó:")
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        print(f"  - {os.path.abspath('collected_data')}")
+        print(f"  - {os.path.join(script_dir, 'collected_data')}")
+        print(f"  - {os.path.abspath(os.path.join(script_dir, '..', 'colecciones', 'collected_data'))}")
+        print(f"  - {os.path.abspath(os.path.join(script_dir, '..', 'collected_data'))}")
+        print("\n💡 Soluciones:")
+        print("  1. Ejecuta primero 'collect_training_data.py' para capturar imágenes")
+        print("  2. O especifica manualmente la ruta del directorio 'collected_data'")
+        print("\nSi las imágenes están en otra ubicación, puedes modificar el script")
+        print("o crear un enlace simbólico desde esa ubicación.")
         return
+    
+    print(f"\n✓ Directorio de datos encontrado: {DATA_DIR}")
     
     # Cargar imágenes
     try:

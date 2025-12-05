@@ -520,7 +520,14 @@ else:
 
 mp_hands = mp.solutions.hands
 # Configurar para detectar hasta 2 manos (necesario para palabras/expresiones)
-hands = mp_hands.Hands(max_num_hands=2, min_detection_confidence=0.7)
+# OPTIMIZACIÓN: Reducir complejidad del modelo a 0 para mejor rendimiento
+# model_complexity: 0=rápido, 1=balanceado, 2=lento pero preciso
+hands = mp_hands.Hands(
+    max_num_hands=2, 
+    min_detection_confidence=0.7,
+    min_tracking_confidence=0.5,
+    model_complexity=0  # Cambiado de 1 a 0 para mejor rendimiento
+)
 mp_drawing = mp.solutions.drawing_utils
 
 def detect_gesture(frame, landmarks):
@@ -1126,6 +1133,14 @@ def generate_frames():
     print("📹 Stream de video iniciado")
     consecutive_errors = 0
     
+    # OPTIMIZACIÓN: Variables para procesar solo cada N frames
+    process_every_n_frames = 2  # Procesar cada 2 frames (reducir carga)
+    prediction_every_n_frames = 3  # Predecir con modelo cada 3 frames
+    frame_skip_counter = 0
+    prediction_skip_counter = 0
+    last_gesture = None  # Mantener último gesto detectado
+    results = None  # Inicializar results
+    
     while True:
         success, frame = cap.read()
         if not success:
@@ -1142,11 +1157,56 @@ def generate_frames():
             continue
         
         frame = cv2.flip(frame, 1)
-        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        results = hands.process(rgb_frame)
+        frame_skip_counter += 1
+        
+        # OPTIMIZACIÓN: Procesar MediaPipe solo cada N frames
+        # Esto reduce significativamente la carga de CPU
+        if frame_skip_counter >= process_every_n_frames:
+            frame_skip_counter = 0
+            
+            # OPTIMIZACIÓN: Reducir resolución del frame antes de procesar con MediaPipe
+            # Esto mejora el rendimiento sin afectar mucho la precisión
+            small_frame = cv2.resize(frame, (320, 240))  # Reducir a 320x240
+            rgb_frame = cv2.cvtColor(small_frame, cv2.COLOR_BGR2RGB)
+            results = hands.process(rgb_frame)
+            
+            # Escalar los landmarks de vuelta a la resolución original
+            if results.multi_hand_landmarks:
+                scale_x = frame.shape[1] / small_frame.shape[1]
+                scale_y = frame.shape[0] / small_frame.shape[0]
+                for hand_landmarks in results.multi_hand_landmarks:
+                    for landmark in hand_landmarks.landmark:
+                        landmark.x *= scale_x
+                        landmark.y *= scale_y
+        else:
+            # Reutilizar resultados del frame anterior si no procesamos este frame
+            # Esto mantiene la detección fluida mientras reducimos la carga
+            if results is None:
+                # Primera vez, procesar de todas formas
+                small_frame = cv2.resize(frame, (320, 240))
+                rgb_frame = cv2.cvtColor(small_frame, cv2.COLOR_BGR2RGB)
+                results = hands.process(rgb_frame)
+                if results.multi_hand_landmarks:
+                    scale_x = frame.shape[1] / small_frame.shape[1]
+                    scale_y = frame.shape[0] / small_frame.shape[0]
+                    for hand_landmarks in results.multi_hand_landmarks:
+                        for landmark in hand_landmarks.landmark:
+                            landmark.x *= scale_x
+                            landmark.y *= scale_y
+            # Si no hay resultados previos, crear un objeto vacío
+            if results is None:
+                class EmptyResults:
+                    multi_hand_landmarks = None
+                results = EmptyResults()
         
         gesture = None
         debug_landmarks = None
+        
+        # OPTIMIZACIÓN: Incrementar contador de predicción una vez por frame
+        prediction_skip_counter += 1
+        should_predict = (prediction_skip_counter >= prediction_every_n_frames)
+        if should_predict:
+            prediction_skip_counter = 0
         
         if results.multi_hand_landmarks:
             for hand_landmarks in results.multi_hand_landmarks:
@@ -1156,10 +1216,14 @@ def generate_frames():
                 
                 # PAUSAR DETECCIÓN: Si ya se detectó correctamente, no procesar más gestos
                 if mode == 'translator':
-                    # Modo traductor: detectar con todos los modelos (incluyendo palabras)
-                    # Obtener todas las manos detectadas para palabras
-                    all_hand_landmarks = [hand_landmarks.landmark for hand_landmarks in results.multi_hand_landmarks] if results.multi_hand_landmarks else None
-                    detected = detect_all_gestures(frame, landmarks, all_hand_landmarks)
+                    # OPTIMIZACIÓN: Procesar detección solo cada N frames
+                    if should_predict:
+                        # Modo traductor: detectar con todos los modelos (incluyendo palabras)
+                        # Obtener todas las manos detectadas para palabras
+                        all_hand_landmarks = [hand_landmarks.landmark for hand_landmarks in results.multi_hand_landmarks] if results.multi_hand_landmarks else None
+                        detected = detect_all_gestures(frame, landmarks, all_hand_landmarks)
+                    else:
+                        detected = None
                     if detected:
                         translator_prediction = detected
                     else:
@@ -1174,9 +1238,13 @@ def generate_frames():
                         is_recording_day = False
                         continue  # Saltar el procesamiento de detección
                     
-                    # Procesar detección solo si aún no se ha detectado correctamente
-                    is_recording_day = True
-                    detected = detect_day(frame, landmarks)
+                    # OPTIMIZACIÓN: Procesar detección solo cada N frames
+                    if should_predict:
+                        # Procesar detección solo si aún no se ha detectado correctamente
+                        is_recording_day = True
+                        detected = detect_day(frame, landmarks)
+                    else:
+                        detected = None
                     if detected:
                         current_day_prediction = f"Día: {detected}"
                         # Verificar si el día detectado coincide con el día objetivo
@@ -1211,11 +1279,15 @@ def generate_frames():
                         word_sequence = []  # Limpiar secuencia si no hay manos
                         continue
                     
-                    # Procesar detección solo si aún no se ha detectado correctamente
-                    is_recording_word = True
-                    # Obtener landmarks de todas las manos detectadas (1 o 2)
-                    all_hand_landmarks = [hand_landmarks.landmark for hand_landmarks in results.multi_hand_landmarks]
-                    detected = detect_word(frame, all_hand_landmarks)
+                    # OPTIMIZACIÓN: Procesar detección solo cada N frames
+                    if should_predict:
+                        # Procesar detección solo si aún no se ha detectado correctamente
+                        is_recording_word = True
+                        # Obtener landmarks de todas las manos detectadas (1 o 2)
+                        all_hand_landmarks = [hand_landmarks.landmark for hand_landmarks in results.multi_hand_landmarks]
+                        detected = detect_word(frame, all_hand_landmarks)
+                    else:
+                        detected = None
                     if detected:
                         current_word_prediction = f"Palabra: {detected}"
                         # Verificar si la palabra detectada coincide con la palabra objetivo
@@ -1242,9 +1314,13 @@ def generate_frames():
                         is_recording_month = False
                         continue  # Saltar el procesamiento de detección
                     
-                    # Procesar detección solo si aún no se ha detectado correctamente
-                    is_recording_month = True
-                    detected = detect_month(frame, landmarks)
+                    # OPTIMIZACIÓN: Procesar detección solo cada N frames
+                    if should_predict:
+                        # Procesar detección solo si aún no se ha detectado correctamente
+                        is_recording_month = True
+                        detected = detect_month(frame, landmarks)
+                    else:
+                        detected = None
                     if detected:
                         current_month_prediction = f"Mes: {detected}"
                         # Verificar si el mes detectado coincide con el mes objetivo
@@ -1270,8 +1346,12 @@ def generate_frames():
                             current_number_prediction = f"Número: {target_number} ✓"
                         continue  # Saltar el procesamiento de detección
                     
-                    # Procesar detección solo si aún no se ha detectado correctamente
-                    detected = detect_number(frame, landmarks)
+                    # OPTIMIZACIÓN: Procesar detección solo cada N frames
+                    if should_predict:
+                        # Procesar detección solo si aún no se ha detectado correctamente
+                        detected = detect_number(frame, landmarks)
+                    else:
+                        detected = None
                     if detected:
                         current_number_prediction = f"Número: {detected}"
                         # Verificar si el número detectado coincide con el número objetivo
@@ -1296,8 +1376,15 @@ def generate_frames():
                             current_prediction = f"Letra: {target_letter} ✓"
                         continue  # Saltar el procesamiento de detección
                     
-                    # Procesar detección solo si aún no se ha detectado correctamente
-                    gesture = detect_gesture(frame, landmarks)
+                    # OPTIMIZACIÓN: Procesar detección solo cada N frames para reducir carga
+                    if should_predict:
+                        # Procesar detección solo si aún no se ha detectado correctamente
+                        gesture = detect_gesture(frame, landmarks)
+                        if gesture:
+                            last_gesture = gesture  # Guardar último gesto detectado
+                    else:
+                        # Reutilizar el gesto anterior si no procesamos este frame
+                        gesture = last_gesture
                     if gesture:
                         current_prediction = f"Letra: {gesture}"
                         # Verificar si la letra detectada coincide con la letra objetivo
